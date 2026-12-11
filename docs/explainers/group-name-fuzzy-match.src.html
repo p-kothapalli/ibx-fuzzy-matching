@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en" data-register="blueprint">
+<head>
+<title>Real QA names show where exact cleaning ends and 80% similarity begins</title>
+<link rel="stylesheet" href="kit.css" data-ve-kit>
+<style>
+svg .t { fill: var(--text); font-size: 15px; }
+svg .t-dim { fill: var(--text-dim); font-size: 14px; }
+svg .t-st { fill: var(--st, var(--accent)); font-weight: 600; }
+svg .t-mono { fill: var(--text); font-size: 14px; font-family: var(--font-mono, monospace); }
+svg .t-mono.t-dim { fill: var(--text-dim); }
+svg .mk { fill: var(--accent); font-weight: 700; text-decoration: underline; }
+svg .strike { text-decoration: line-through; }
+.ve-mini .t, .ve-mini .t-dim, .ve-mini .t-mono { font-size: 14px; }
+.meta, .sources p, section p { overflow-wrap: anywhere; }
+.ve-svg .bar { fill: var(--text-dim); fill-opacity: .35; stroke: var(--text); stroke-width: 1.25; }
+.ve-svg .bar-key { fill: var(--accent); fill-opacity: .3; stroke: var(--accent); stroke-width: 1.5; }
+.ve-svg .bar-ws { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.ve-svg .band { fill: none; stroke-width: 6; stroke-linecap: butt; }
+.ve-svg .band-view { stroke: var(--border-bright); }
+.ve-svg .band-prob { stroke: var(--warn); stroke-dasharray: 10 5; }
+svg .pt { fill: var(--bg); stroke: var(--text); stroke-width: 1.75; }
+svg .pt-qa { fill: var(--accent); stroke: var(--accent); stroke-width: 1.5; }
+.ve-svg .tick { stroke: var(--text-dim); stroke-width: 1; }
+svg .tick-key { stroke: var(--accent); stroke-width: 2.5; }
+.ve-svg .pr { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.ve-svg .pr-x { fill: none; stroke: var(--risk); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ve-svg .link { stroke: var(--accent); stroke-width: 1.5; }
+svg .track { stroke: var(--border-bright); stroke-width: 3; }
+.ve-svg .row-key { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+svg .card-box { fill: none; stroke: var(--st, var(--border-bright)); stroke-width: 1.75; }
+svg .card-box.dashed { stroke-dasharray: 6 4; }
+svg .card-box.dotted { stroke-dasharray: 2 4; }
+svg .btn { fill: none; stroke: var(--border-bright); stroke-width: 1.25; }
+svg .btn-x { fill: none; stroke: var(--risk); stroke-width: 1.25; stroke-dasharray: 3 3; }
+.note { padding: var(--s-4); border: 1px solid var(--border-bright); border-radius: var(--r-2); max-width: 65ch; }
+</style>
+</head>
+<body>
+<nav class="ve-toc" aria-label="Sections"><div>
+<a href="#why">Why</a><a href="#clean">Cleaning</a><a href="#core">Core</a><a href="#score">Score</a><a href="#class">Rules</a><a href="#cases">QA replay</a><a href="#card">Cards</a><a href="#drift">Drift</a><a href="#next">Next steps</a>
+</div><span class="pos"></span></nav>
+<main>
+<header>
+  <p class="meta"><a href="../">← All IBX explainers</a></p>
+  <p class="eyebrow">POC · Duplicate prevention</p>
+  <h1>Real QA names show where exact cleaning ends and <span class="num">80%</span> similarity begins</h1>
+  <p class="lead">The check never searches the whole database by likeness. For candidate vendor groups under the typed Tax ID, it cleans both names and scores character pairs only after that. <b>An exact cleaned name holds the row. An 80% core asks the specialist to choose. Anything weaker is silent unless the NPI also matches.</b></p>
+  <p class="meta">Internal draft · explains <code>PRM_DuplicateMatchNormalizer</code> and <code>PRM_DuplicateMatchService</code> · QA replay 10 Nov 2026 · Built, but not yet wired into the active PAR form · Sibling: <a href="practice-location-duplicate-check.html">Practice Location Duplicate Check</a>, whose 80% is a street score after NPI and house-number gates</p>
+</header>
+
+<figure>
+  <div class="frame"><svg class="ve-svg" viewBox="0 0 960 350" aria-label="Overview. A typed group name is cleaned into an exact name. If it equals a candidate's exact name, the result is Confirmed and holds the row. Otherwise the legal suffix is removed to make a core, and the cores are scored by character pairs. A score of 80 or more is Probable. Below 80 with the same NPI goes to View all. Below 80 with a different NPI is not shown. All candidates share the typed Tax ID.">
+    <rect class="ve-bnd" x="215" y="96" width="542" height="110" rx="8"/>
+    <text class="ve-bnd-t" x="229" y="198">candidate pool · same Tax ID only</text>
+
+    <path class="ve-e" d="M150 150 H230"/>
+    <text class="ve-el" x="182" y="140">cleans</text>
+    <path class="ve-e is-hot" d="M300 125 V48 H805"/>
+    <text class="ve-el r" x="310" y="40">equals a candidate</text>
+    <path class="ve-e" d="M370 150 H440"/>
+    <text class="ve-el" x="405" y="140">trims</text>
+    <path class="ve-e" d="M560 150 H625"/>
+    <text class="ve-el" x="592" y="140">pairs</text>
+    <path class="ve-e" d="M745 150 H805"/>
+    <text class="ve-el" x="781" y="140">≥ 80</text>
+    <path class="ve-e" d="M715 180 V250 H805"/>
+    <text class="ve-el l" x="795" y="272">&lt; 80 · same NPI</text>
+    <path class="ve-e is-async" d="M640 180 V316 H805"/>
+    <text class="ve-el l" x="795" y="306">&lt; 80 · NPI differs</text>
+
+    <g class="ve-n"><rect class="sh" x="20" y="120" width="130" height="60" rx="6"/><text x="85" y="139">Typed name</text><text class="sub" x="85" y="161">one group row</text></g>
+    <g class="ve-n"><rect class="sh" x="230" y="125" width="140" height="55" rx="6"/><text x="300" y="142">Exact name</text><text class="sub" x="300" y="164">suffix kept</text></g>
+    <g class="ve-n"><rect class="sh" x="440" y="125" width="120" height="55" rx="6"/><text x="500" y="142">Core</text><text class="sub" x="500" y="164">suffix off</text></g>
+    <g class="ve-n"><rect class="sh" x="625" y="125" width="120" height="55" rx="6"/><text x="685" y="142">Dice score</text><text class="sub" x="685" y="164">0 – 100</text></g>
+    <g class="ve-n is-key"><rect class="sh" x="805" y="20" width="150" height="56" rx="6"/><text x="880" y="37">Confirmed</text><text class="sub" x="880" y="59">holds the row</text></g>
+    <g class="ve-n"><rect class="sh" x="805" y="122" width="150" height="56" rx="6"/><text x="880" y="139">Probable</text><text class="sub" x="880" y="161">asks to choose</text></g>
+    <g class="ve-n"><rect class="sh" x="805" y="222" width="150" height="56" rx="6"/><text x="880" y="239">View all</text><text class="sub" x="880" y="261">counted, no card</text></g>
+    <g class="ve-n is-gone"><rect class="sh" x="805" y="292" width="150" height="48" rx="6"/><text x="880" y="316">Not shown</text></g>
+  </svg></div>
+  <figcaption><span class="fig-n">Fig. 1</span>Only an exact cleaned name blocks; the similarity score can at most ask the specialist to choose.</figcaption>
+</figure>
+
+<div class="kpis">
+  <div class="kpi"><span class="ve-label">Probable threshold</span><span class="val"><span data-count="80">80</span><span class="unit">%</span></span><small>character-pair score on cores</small></div>
+  <div class="kpi"><span class="ve-label">Blocking class</span><span class="val"><span data-count="1">1</span><span class="unit">Confirmed</span></span><small>exact cleaned name only</small></div>
+  <div class="kpi"><span class="ve-label">Probable cards</span><span class="val"><span data-count="5">5</span><span class="unit">max</span></span><small>per row, highest first</small></div>
+  <div class="kpi"><span class="ve-label">Legal suffixes</span><span class="val"><span data-count="13">13</span><span class="unit">words</span></span><small>removed only when trailing</small></div>
+</div>
+
+<section id="why" data-step="why">
+  <p class="ve-label caps">1 · Why</p>
+  <h2>QA holds duplicates that differ only in formatting</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 300" aria-label="QA sandbox analysis, 4 November 2026. Bars drawn to one scale: 1,585 sets of look-alike vendor groups, 1,821 extra Accounts, and 768 extras created by a person while the twin already existed. The 768 split into 62 that differ by whitespace only and 706 that differ by punctuation, ampersand, or a mix.">
+      <text class="ve-bnd-t" x="20" y="28">QA sandbox analysis · 4 Nov 2026 · same Tax ID + cleaned name</text>
+      <text class="t" x="20" y="74">Look-alike sets</text>
+      <rect class="bar" x="230" y="56" width="609" height="28" rx="3"/>
+      <text class="t" x="850" y="76">1,585</text>
+      <text class="t" x="20" y="132">Extra Accounts</text>
+      <rect class="bar" x="230" y="114" width="700" height="28" rx="3"/>
+      <text class="t" x="840" y="162" text-anchor="end">1,821</text>
+      <text class="t" x="20" y="190">Created by a person</text>
+      <text class="t-dim" x="20" y="208">twin already existed</text>
+      <rect class="bar-ws" x="230" y="172" width="24" height="28" rx="2"/>
+      <rect class="bar-key" x="254" y="172" width="271" height="28" rx="2"/>
+      <text class="t" x="536" y="192">768</text>
+      <path class="ann" d="M242 200 V236"/>
+      <text class="t" x="230" y="256">62 whitespace only</text>
+      <path class="ann" d="M390 200 V236"/>
+      <text class="t" x="390" y="256">706 punctuation, &amp;, or mixed</text>
+      <text class="t-dim" x="230" y="284">The old check matched names exactly, ignoring only case, so every one got through.</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 2</span>Nine in ten person-created duplicates differ by more than spacing, so trimming alone would not have stopped them.</figcaption>
+  </figure>
+  <p>One live QA pair shows the gap: <b>Biometrics, Inc</b> and <b>Biometrics, Inc.</b> share a Tax ID and differ by one period. These counts come from a QA sandbox, not production.</p>
+</section>
+
+<section id="clean" data-step="clean">
+  <p class="ve-label caps">2 · Cleaning</p>
+  <h2>Cleaning is a fixed pipeline, and the legal suffix stays</h2>
+  <figure class="ve-steps">
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 320" aria-label="Six cleaning stages applied to four unit-test names. ABC Health, L.L.C. becomes abc health llc. A&amp;B Medical becomes a and b medical. North-East/Pediatrics becomes north east pediatrics. St. Mary's Clinic becomes st marys clinic. Changed characters are underlined.">
+      <g data-s="1">
+        <text class="t-dim" x="20" y="54">1 · typed</text>
+        <text class="t-mono" x="200" y="54">ABC Health, L.L.C.</text>
+        <text class="t-mono" x="390" y="54">A&amp;B Medical</text>
+        <text class="t-mono" x="580" y="54">North-East/Pediatrics</text>
+        <text class="t-mono" x="770" y="54">St. Mary’s Clinic</text>
+      </g>
+      <g data-s="2">
+        <text class="t-dim" x="20" y="100">2 · lower case</text>
+        <text class="t-mono" x="200" y="100"><tspan class="mk">abc</tspan> <tspan class="mk">h</tspan>ealth, <tspan class="mk">l</tspan>.<tspan class="mk">l</tspan>.<tspan class="mk">c</tspan>.</text>
+        <text class="t-mono" x="390" y="100"><tspan class="mk">a</tspan>&amp;<tspan class="mk">b</tspan> <tspan class="mk">m</tspan>edical</text>
+        <text class="t-mono" x="580" y="100"><tspan class="mk">n</tspan>orth-<tspan class="mk">e</tspan>ast/<tspan class="mk">p</tspan>ediatrics</text>
+        <text class="t-mono" x="770" y="100"><tspan class="mk">s</tspan>t. <tspan class="mk">m</tspan>ary’s <tspan class="mk">c</tspan>linic</text>
+      </g>
+      <g data-s="3">
+        <text class="t-dim" x="20" y="146">3 · &amp; → and</text>
+        <text class="t-mono t-dim" x="200" y="146">abc health, l.l.c.</text>
+        <text class="t-mono" x="390" y="146">a<tspan class="mk">␣and␣</tspan>b medical</text>
+        <text class="t-mono t-dim" x="580" y="146">north-east/pediatrics</text>
+        <text class="t-mono t-dim" x="770" y="146">st. mary’s clinic</text>
+      </g>
+      <g data-s="4">
+        <text class="t-dim" x="20" y="192">4 · drop . , ’ '</text>
+        <text class="t-mono" x="200" y="192">abc health <tspan class="mk">llc</tspan></text>
+        <text class="t-mono t-dim" x="390" y="192">a and b medical</text>
+        <text class="t-mono t-dim" x="580" y="192">north-east/pediatrics</text>
+        <text class="t-mono" x="770" y="192"><tspan class="mk">st</tspan> <tspan class="mk">marys</tspan> clinic</text>
+      </g>
+      <g data-s="5">
+        <text class="t-dim" x="20" y="238">5 · other → space</text>
+        <text class="t-mono t-dim" x="200" y="238">abc health llc</text>
+        <text class="t-mono t-dim" x="390" y="238">a and b medical</text>
+        <text class="t-mono" x="580" y="238">north<tspan class="mk">␣</tspan>east<tspan class="mk">␣</tspan>pediatrics</text>
+        <text class="t-mono t-dim" x="770" y="238">st marys clinic</text>
+      </g>
+      <g data-s="6">
+        <rect class="row-key" x="190" y="262" width="760" height="34" rx="4"/>
+        <text class="t-dim" x="20" y="284">6 · collapse · trim</text>
+        <text class="t-mono" x="200" y="284">abc health llc</text>
+        <text class="t-mono" x="390" y="284">a and b medical</text>
+        <text class="t-mono" x="580" y="284">north east pediatrics</text>
+        <text class="t-mono" x="770" y="284">st marys clinic</text>
+        <text class="ve-tag key" x="190" y="314">exact name · suffix still present</text>
+      </g>
+    </svg></div>
+    <div class="ve-player">
+      <ol class="ve-cap">
+        <li data-n="1/6">The specialist types a name. Tabs, line breaks, and non-breaking spaces become plain spaces first.</li>
+        <li data-n="2/6">Every letter folds to lower case. Accented letters stay, so Clínica José is not Clinica Jose.</li>
+        <li data-n="3/6">An ampersand becomes the word “and” with a space on each side, so A&amp;B cannot fuse into one word.</li>
+        <li data-n="4/6">Periods, commas, and straight or curly apostrophes are deleted, so L.L.C. becomes llc.</li>
+        <li data-n="5/6">Any other run of non-letters, such as a hyphen or a slash, becomes one space.</li>
+        <li data-n="6/6">Spaces collapse and the ends are trimmed. This is the exact name, and the legal suffix is still in it.</li>
+      </ol>
+      <button data-go="-1" aria-label="Previous step">‹</button>
+      <button data-play aria-label="Play">▶</button>
+      <input type="range" aria-label="Step">
+      <button data-go="1" aria-label="Next step">›</button>
+    </div>
+    <figcaption><span class="fig-n">Fig. 3</span>Each stage changes only the underlined characters; the names come from the normalizer’s unit tests.</figcaption>
+  </figure>
+  <p>Because the suffix stays, <b>ABC Health LLC</b> and <b>ABC Health Inc</b> are different exact names and can never be Confirmed against each other. The QA name <b>union general surgery.</b> loses only its period and equals the existing <b>Union General Surgery</b>.</p>
+</section>
+
+<section id="core" data-step="core">
+  <p class="ve-label caps">3 · Core</p>
+  <h2>The suffix comes off only at the end, so “PA” inside a name survives</h2>
+  <figure>
+    <div class="cases">
+      <div class="case" data-st="ok"><span class="chip ok">One off</span><h3>Trailing LLC</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="ABC Health, LLC has exact name abc health llc; the trailing llc is removed, giving the core abc health.">
+          <text class="t-dim" x="8" y="22">exact</text><text class="t-mono" x="8" y="44">abc health <tspan class="strike">llc</tspan></text>
+          <text class="t-dim" x="8" y="74">core</text><text class="t-mono" x="8" y="96">abc health</text>
+          <text class="t t-st" x="8" y="120">suffix removed</text></svg></div>
+      <div class="case" data-st="ok"><span class="chip ok">Two off</span><h3>Stacked suffixes</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="ABC Health Co. Inc. has exact name abc health co inc; inc and then co are removed, giving the same core abc health.">
+          <text class="t-dim" x="8" y="22">exact</text><text class="t-mono" x="8" y="44">abc health <tspan class="strike">co inc</tspan></text>
+          <text class="t-dim" x="8" y="74">core</text><text class="t-mono" x="8" y="96">abc health</text>
+          <text class="t t-st" x="8" y="120">repeats until none</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Kept</span><h3>PA at the front</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="PA Family Care keeps pa, because pa is a suffix only when it is the last word.">
+          <text class="t-dim" x="8" y="22">exact</text><text class="t-mono" x="8" y="44"><tspan class="mk">pa</tspan> family care</text>
+          <text class="t-dim" x="8" y="74">core</text><text class="t-mono" x="8" y="96"><tspan class="mk">pa</tspan> family care</text>
+          <text class="t t-st" x="8" y="120">not trailing, stays</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Kept</span><h3>Suffix-only name</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Inc LLC loses llc but keeps inc, because the core never drops its last word.">
+          <text class="t-dim" x="8" y="22">exact</text><text class="t-mono" x="8" y="44">inc <tspan class="strike">llc</tspan></text>
+          <text class="t-dim" x="8" y="74">core</text><text class="t-mono" x="8" y="96">inc</text>
+          <text class="t t-st" x="8" y="120">last word kept</text></svg></div>
+    </div>
+    <figcaption><span class="fig-n">Fig. 4</span>The core trims trailing suffix words one at a time and stops before the name would be empty.</figcaption>
+  </figure>
+  <p>The 13 suffix words are llc, inc, incorporated, pc, pllc, corp, corporation, co, company, ltd, lp, llp, and pa. Equal cores are <b>Probable at 100</b>, not Confirmed: in QA, the typed East Bay name matches “…Associates Inc” this way.</p>
+</section>
+
+<section id="score" data-step="score">
+  <p class="ve-label caps">4 · Score</p>
+  <h2>Similarity counts shared character pairs, and 80 is a hard floor</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 330" aria-label="QA replay. The typed core a and m health services has its spaces removed and splits into 18 character pairs. The existing core am health services splits into 15 pairs. 14 pairs are shared. Four typed pairs, created by the word and, have no partner. 200 times 14 divided by 33 is 84.8, floored to 84, which is at least 80, so the result is Probable.">
+      <text class="t-dim" x="20" y="30">typed</text>
+      <text class="t-mono" x="110" y="30">A&amp;M Health Services LLC → a and m health services → aandmhealthservices</text>
+      <text class="t-dim" x="20" y="56">existing</text>
+      <text class="t-mono" x="110" y="56">AM HEALTH SERVICES LLC → am health services → amhealthservices</text>
+
+      <path class="link" d="M314 120 V170 M360 120 V170 M406 120 V170 M452 120 V170 M498 120 V170 M544 120 V170 M590 120 V170 M636 120 V170 M682 120 V170 M728 120 V170 M774 120 V170 M820 120 V170 M866 120 V170 M912 120 V170"/>
+
+      <text class="t-dim" x="20" y="110">18 pairs</text>
+      <rect class="pr-x" x="110" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="130" y="110" text-anchor="middle">aa</text>
+      <rect class="pr-x" x="156" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="176" y="110" text-anchor="middle">an</text>
+      <rect class="pr-x" x="202" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="222" y="110" text-anchor="middle">nd</text>
+      <rect class="pr-x" x="248" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="268" y="110" text-anchor="middle">dm</text>
+      <rect class="pr" x="294" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="314" y="110" text-anchor="middle">mh</text>
+      <rect class="pr" x="340" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="360" y="110" text-anchor="middle">he</text>
+      <rect class="pr" x="386" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="406" y="110" text-anchor="middle">ea</text>
+      <rect class="pr" x="432" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="452" y="110" text-anchor="middle">al</text>
+      <rect class="pr" x="478" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="498" y="110" text-anchor="middle">lt</text>
+      <rect class="pr" x="524" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="544" y="110" text-anchor="middle">th</text>
+      <rect class="pr" x="570" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="590" y="110" text-anchor="middle">hs</text>
+      <rect class="pr" x="616" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="636" y="110" text-anchor="middle">se</text>
+      <rect class="pr" x="662" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="682" y="110" text-anchor="middle">er</text>
+      <rect class="pr" x="708" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="728" y="110" text-anchor="middle">rv</text>
+      <rect class="pr" x="754" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="774" y="110" text-anchor="middle">vi</text>
+      <rect class="pr" x="800" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="820" y="110" text-anchor="middle">ic</text>
+      <rect class="pr" x="846" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="866" y="110" text-anchor="middle">ce</text>
+      <rect class="pr" x="892" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="912" y="110" text-anchor="middle">es</text>
+
+      <text class="ve-tag risk" x="110" y="150">4 pairs from “and”</text>
+
+      <text class="t-dim" x="20" y="190">15 pairs</text>
+      <rect class="pr-x" x="248" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="268" y="190" text-anchor="middle">am</text>
+      <rect class="pr" x="294" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="314" y="190" text-anchor="middle">mh</text>
+      <rect class="pr" x="340" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="360" y="190" text-anchor="middle">he</text>
+      <rect class="pr" x="386" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="406" y="190" text-anchor="middle">ea</text>
+      <rect class="pr" x="432" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="452" y="190" text-anchor="middle">al</text>
+      <rect class="pr" x="478" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="498" y="190" text-anchor="middle">lt</text>
+      <rect class="pr" x="524" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="544" y="190" text-anchor="middle">th</text>
+      <rect class="pr" x="570" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="590" y="190" text-anchor="middle">hs</text>
+      <rect class="pr" x="616" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="636" y="190" text-anchor="middle">se</text>
+      <rect class="pr" x="662" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="682" y="190" text-anchor="middle">er</text>
+      <rect class="pr" x="708" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="728" y="190" text-anchor="middle">rv</text>
+      <rect class="pr" x="754" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="774" y="190" text-anchor="middle">vi</text>
+      <rect class="pr" x="800" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="820" y="190" text-anchor="middle">ic</text>
+      <rect class="pr" x="846" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="866" y="190" text-anchor="middle">ce</text>
+      <rect class="pr" x="892" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="912" y="190" text-anchor="middle">es</text>
+
+      <text class="t-dim" x="20" y="246">score</text>
+      <text class="t-mono" x="110" y="246">200 × 14 shared ÷ (18 + 15) = 2800 ÷ 33 = 84.8 → <tspan class="mk">84</tspan></text>
+      <text class="t" x="110" y="274">Integer division floors the result. 84 ≥ 80, so the row is <tspan class="t-st">Probable</tspan>.</text>
+      <text class="t-dim" x="110" y="304">Skip rule: no pairs are built when 200 × min(pairs) &lt; 80 × (pairs A + pairs B).</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 5</span>QA replay: the ampersand adds four unmatched pairs, which costs 15 points but still clears 80.</figcaption>
+  </figure>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 250" aria-label="Score scale from 20 to 100. Below 80 is View all when the NPI matches, otherwise not shown. 80 to 100 is Probable. QA replay points: Harbor Light against its nearest name 25, Northstar against its nearest name 60, A&amp;M 84, East Bay 96, equal cores 100. Unit-test points: 79 rejected, 80 accepted.">
+      <text class="t" x="70" y="40">below 80 · View all if same NPI, else not shown</text>
+      <text class="t" x="900" y="40" text-anchor="end">Probable</text>
+      <text class="ve-tag key" x="690" y="74" text-anchor="middle">80 · hard floor</text>
+      <path class="band band-view" d="M60 140 H690"/>
+      <path class="band band-prob" d="M690 140 H900"/>
+      <path class="tick" d="M60 132 V150 M270 132 V150 M480 132 V150 M900 132 V150"/>
+      <path class="tick-key" d="M690 82 V160"/>
+      <text class="t-dim" x="60" y="230" text-anchor="middle">20</text>
+      <text class="t-dim" x="270" y="230" text-anchor="middle">40</text>
+      <text class="t-dim" x="480" y="230" text-anchor="middle">60</text>
+      <text class="t-dim" x="690" y="230" text-anchor="middle">80</text>
+      <text class="t-dim" x="900" y="230" text-anchor="middle">100</text>
+
+      <circle class="pt-qa" cx="112" cy="140" r="6"/>
+      <text class="t-dim" x="106" y="174">Harbor Light · 25</text>
+      <circle class="pt-qa" cx="480" cy="140" r="6"/>
+      <text class="t-dim" x="480" y="174" text-anchor="middle">Northstar · 60</text>
+      <rect class="pt" x="674" y="134" width="11" height="11"/>
+      <text class="t-dim" x="672" y="196" text-anchor="end">test pair · 79 · rejected</text>
+      <rect class="pt" x="685" y="134" width="11" height="11"/>
+      <text class="t-dim" x="682" y="114" text-anchor="end">abc / abcd · 80</text>
+      <circle class="pt-qa" cx="732" cy="140" r="6"/>
+      <text class="t-dim" x="738" y="174">A&amp;M · 84</text>
+      <circle class="pt-qa" cx="858" cy="140" r="6"/>
+      <text class="t-dim" x="858" y="114" text-anchor="middle">East Bay · 96</text>
+      <circle class="pt-qa" cx="900" cy="140" r="6"/>
+      <text class="t-dim" x="900" y="196" text-anchor="end">equal cores · 100</text>
+      <circle class="pt-qa" cx="70" cy="212" r="5"/><text class="t-dim" x="82" y="217">QA replay</text>
+      <rect class="pt" x="168" y="207" width="10" height="10"/><text class="t-dim" x="184" y="217">unit test</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 6</span>A floored 79 is rejected even though it rounds to 80; Confirmed never uses this scale.</figcaption>
+  </figure>
+  <p>Spaces are removed before pairs are built, and a repeated pair counts once per copy. Two equal compact cores score 100 without counting pairs. In QA, East Bay shares 43 of 43 + 46 pairs with the “&amp;” variant, which floors to 96.</p>
+</section>
+
+<section id="class" data-step="class">
+  <p class="ve-label caps">5 · Rules</p>
+  <h2>The first matching rule wins, and a different NPI is not a third class</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 400" aria-label="Decision tree for one candidate in the same Tax ID pool. Rule 1: exact names equal, or the typed name equals the name part of the original Source System ID: Confirmed at 100. Rule 2: otherwise, cores equal or score at least 80: Probable. Rule 3: otherwise, same NPI: Different, counted in View all. Rule 4: otherwise the candidate is dropped.">
+      <path class="ve-e" d="M190 70 H250"/>
+      <text class="ve-el" x="220" y="60">tests</text>
+      <path class="ve-e is-hot" d="M530 70 H700"/>
+      <text class="ve-el" x="615" y="60">yes</text>
+      <path class="ve-e" d="M390 100 V150"/>
+      <text class="ve-el r" x="400" y="130">no</text>
+      <path class="ve-e" d="M530 180 H700"/>
+      <text class="ve-el" x="615" y="170">yes</text>
+      <path class="ve-e" d="M390 210 V260"/>
+      <text class="ve-el r" x="400" y="240">no</text>
+      <path class="ve-e" d="M530 290 H700"/>
+      <text class="ve-el" x="615" y="280">yes</text>
+      <path class="ve-e is-async" d="M390 320 V364 H700"/>
+      <text class="ve-el" x="545" y="354">no · dropped</text>
+
+      <g class="ve-n"><rect class="sh" x="20" y="40" width="170" height="60" rx="6"/><text x="105" y="59">Candidate</text><text class="sub" x="105" y="81">same Tax ID pool</text></g>
+      <g class="ve-n"><rect class="sh" x="250" y="40" width="280" height="60" rx="6"/><text x="390" y="59">Exact names equal?</text><text class="sub" x="390" y="81">or original SSID name part</text></g>
+      <g class="ve-n"><rect class="sh" x="250" y="150" width="280" height="60" rx="6"/><text x="390" y="169">Cores score ≥ 80?</text><text class="sub" x="390" y="191">equal cores count as 100</text></g>
+      <g class="ve-n"><rect class="sh" x="250" y="260" width="280" height="60" rx="6"/><text x="390" y="279">Same NPI?</text><text class="sub" x="390" y="301">as the typed row</text></g>
+      <g class="ve-n is-key"><rect class="sh" x="700" y="40" width="240" height="60" rx="6"/><text x="820" y="59">Confirmed · 100</text><text class="sub" x="820" y="81">holds the row</text></g>
+      <g class="ve-n"><rect class="sh" x="700" y="150" width="240" height="60" rx="6"/><text x="820" y="169">Probable · 80–100</text><text class="sub" x="820" y="191">use it or not a duplicate</text></g>
+      <g class="ve-n"><rect class="sh" x="700" y="260" width="240" height="60" rx="6"/><text x="820" y="279">Different</text><text class="sub" x="820" y="301">counted in View all</text></g>
+      <g class="ve-n is-gone"><rect class="sh" x="700" y="340" width="240" height="48" rx="6"/><text x="820" y="364">Not a candidate</text></g>
+      <g class="ve-co" transform="translate(700 40)"><circle r="11"/><text>1</text></g>
+      <g class="ve-co" transform="translate(700 150)"><circle r="11"/><text>2</text></g>
+      <g class="ve-co" transform="translate(700 260)"><circle r="11"/><text>3</text></g>
+      <g class="ve-co" transform="translate(700 340)"><circle r="11"/><text>4</text></g>
+
+      <text class="ve-tag" x="20" y="170">NPI never changes</text>
+      <text class="ve-tag" x="20" y="192">Confirmed or Probable.</text>
+      <text class="ve-tag" x="20" y="214">It is a reason and</text>
+      <text class="ve-tag" x="20" y="236">the first sort key.</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 7</span>Rules run in order for each candidate, and the first “yes” decides its class.</figcaption>
+  </figure>
+  <p>The Source System ID rule only applies when the stored value starts with the same 9-digit Tax ID and a hyphen. A hit is Confirmed even after a rename, and the card says “Same name as originally registered”. Results sort by same NPI first, then score, then Active before Pending before Terminated.</p>
+</section>
+
+<section id="cases" data-step="cases">
+  <p class="ve-label caps">6 · QA replay</p>
+  <h2>Seven real QA names land on four different screen outcomes</h2>
+  <figure>
+    <div class="cases">
+      <div class="case" data-st="risk"><span class="chip risk">Confirmed</span><h3>Reusable exact</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed union general surgery. matches the existing Union General Surgery exactly after cleaning: Confirmed, Use this group available.">
+          <text class="t" x="8" y="18">union general surgery<tspan class="mk">.</tspan></text>
+          <text class="t-dim" x="8" y="54">Union General Surgery</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="200" cy="92" r="6"/><text class="t-dim" x="210" y="97">100</text>
+          <text class="t t-st" x="8" y="120">Confirmed · reusable</text></svg></div>
+      <div class="case" data-st="risk"><span class="chip risk">Confirmed ×2</span><h3>Punctuation exact</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed Biometrics, Inc. matches two existing groups, Biometrics, Inc and Biometrics, Inc., which clean to the same exact name: two Confirmed cards, both reusable.">
+          <text class="t" x="8" y="18">Biometrics, Inc<tspan class="mk">.</tspan></text>
+          <text class="t-dim" x="8" y="54">Biometrics, Inc</text>
+          <text class="t-dim" x="8" y="70">Biometrics, Inc.</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="200" cy="92" r="6"/><text class="t-dim" x="210" y="97">100</text>
+          <text class="t t-st" x="8" y="120">both clean to one name</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Probable ×2</span><h3>Fuzzy</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed East Bay Pediatric Adolescent Medicine Associates. Two Probable cards: the same name plus Inc, equal cores at 100, and the ampersand variant at 96.">
+          <text class="t" x="8" y="18">East Bay Pediatric Adolescent</text>
+          <text class="t" x="8" y="34">Medicine Associates</text>
+          <text class="t-dim" x="8" y="54">… Associates <tspan class="mk">Inc</tspan> · 100</text>
+          <text class="t-dim" x="8" y="70">… Pediatric <tspan class="mk">&amp;</tspan> Adolescent … · 96</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="192" cy="92" r="5"/><circle class="pt-qa" cx="200" cy="92" r="5"/><text class="t-dim" x="210" y="97">96</text>
+          <text class="t t-st" x="8" y="120">Probable · choose</text></svg></div>
+      <div class="case" data-st="ok"><span class="chip ok">View all 2</span><h3>Nothing similar</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed Harbor Light Pediatrics LLC under the same Tax ID and NPI. The nearest name scores 25, so there are no cards; two groups are listed under View all.">
+          <text class="t" x="8" y="18">Harbor Light Pediatrics LLC</text>
+          <text class="t-dim" x="8" y="54">nearest: East Bay … Inc</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="56" cy="92" r="6"/><text class="t-dim" x="210" y="97">25</text>
+          <text class="t t-st" x="8" y="120">no card · View all 2</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Probable</span><h3>Excluded twin</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed A&amp;M Health Services LLC. Its exact twin is an error record and is never in the pool. The remaining group, AM HEALTH SERVICES LLC, scores 84: Probable.">
+          <text class="t" x="8" y="18">A&amp;M Health Services LLC</text>
+          <text class="t-dim strike" x="8" y="54">A&amp;M Health Services LLC</text>
+          <text class="t-dim" x="8" y="70">AM HEALTH SERVICES LLC</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="169" cy="92" r="6"/><text class="t-dim" x="210" y="97">84</text>
+          <text class="t t-st" x="8" y="120">error twin skipped</text></svg></div>
+      <div class="case" data-st="risk"><span class="chip risk">Confirmed</span><h3>Formerly unavailable</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed Incrementum Counseling matches the existing Incrementum Counseling exactly: Confirmed. On 5 November it was terminated and not reusable; on the 10 November replay it is reusable with the same NPI.">
+          <text class="t" x="8" y="18">Incrementum Counseling</text>
+          <text class="t-dim" x="8" y="54">Incrementum Counseling</text>
+          <text class="t-dim" x="8" y="70">5 Nov: terminated · 10 Nov: active</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="200" cy="92" r="6"/><text class="t-dim" x="210" y="97">100</text>
+          <text class="t t-st" x="8" y="120">Confirmed · now reusable</text></svg></div>
+      <div class="case" data-st="ok"><span class="chip ok">View all 28</span><h3>View all at scale</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed Northstar Family Medicine LLC. The nearest of 28 same-NPI groups scores 60, so there are no cards; View all lists 25, then Load more shows 3.">
+          <text class="t" x="8" y="18">Northstar Family Medicine LLC</text>
+          <text class="t-dim" x="8" y="54">nearest: PSHCMG Family</text>
+          <text class="t-dim" x="8" y="70">Medicine Enola</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="123" cy="92" r="6"/><text class="t-dim" x="210" y="97">60</text>
+          <text class="t t-st" x="8" y="120">no card · 25 + 3</text></svg></div>
+    </div>
+    <figcaption><span class="fig-n">Fig. 8</span>QA replay, 10 Nov 2026: same layout in every card; the track tick is the 80 line and the dot is the best score.</figcaption>
+  </figure>
+  <p>Each name was sent through the deployed match service in QA on 10 Nov 2026. Two outcomes changed since the 5 Nov archive: A&amp;M now scores <b>84, Probable</b>, not “just under the line”, and Incrementum is <b>active and reusable</b>. Identifiers stay off this page.</p>
+</section>
+
+<section id="card" data-step="card">
+  <p class="ve-label caps">7 · Cards</p>
+  <h2>The card says why, and a Confirmed match may still be unavailable</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 360" aria-label="Three simplified panel cards. A reusable Confirmed card for Union General Surgery with reasons Same Tax ID, Same legal name after normalization, Same NPI, and buttons Use this group and Compare. A Probable card at 96 percent with reasons and buttons Use this group, Compare, and Not a duplicate. An illustrative unavailable Confirmed card marked Terminated, with the reason Terminated, not available for new requests, and no Use button.">
+      <text class="t t-st" x="10" y="26" style="--st: var(--risk)">This group already exists</text>
+      <rect class="card-box" x="10" y="40" width="300" height="310" rx="6" style="--st: var(--risk)"/>
+      <text class="t t-st" x="26" y="68" style="--st: var(--risk)">CONFIRMED</text>
+      <text class="t" x="26" y="92">Union General Surgery</text>
+      <text class="t-dim" x="26" y="124">Why it matched</text>
+      <text class="t-dim" x="26" y="148">· Same Tax ID</text>
+      <text class="t-dim" x="26" y="170">· Same legal name after normalization</text>
+      <text class="t-dim" x="26" y="192">· Same NPI</text>
+      <rect class="btn" x="26" y="214" width="130" height="30" rx="4"/><text class="t" x="91" y="234" text-anchor="middle">Use this group</text>
+      <rect class="btn" x="166" y="214" width="90" height="30" rx="4"/><text class="t" x="211" y="234" text-anchor="middle">Compare</text>
+      <text class="t-dim" x="26" y="300">QA replay</text>
+      <text class="t-dim" x="26" y="324">Row held until the group is used</text>
+
+      <text class="t t-st" x="330" y="26" style="--st: var(--warn)">This may be an existing group</text>
+      <rect class="card-box dashed" x="330" y="40" width="300" height="310" rx="6" style="--st: var(--warn)"/>
+      <text class="t t-st" x="346" y="68" style="--st: var(--warn)">PROBABLE · 96%</text>
+      <text class="t" x="346" y="92">East Bay Pediatric &amp; Adolescent</text>
+      <text class="t" x="346" y="110">Medicine Associates Inc</text>
+      <text class="t-dim" x="346" y="136">Why it matched</text>
+      <text class="t-dim" x="346" y="158">· Same Tax ID</text>
+      <text class="t-dim" x="346" y="180">· Name is 96% similar</text>
+      <text class="t-dim" x="346" y="202">· Same NPI</text>
+      <rect class="btn" x="346" y="214" width="130" height="30" rx="4"/><text class="t" x="411" y="234" text-anchor="middle">Use this group</text>
+      <rect class="btn" x="486" y="214" width="90" height="30" rx="4"/><text class="t" x="531" y="234" text-anchor="middle">Compare</text>
+      <rect class="btn" x="346" y="254" width="140" height="30" rx="4"/><text class="t" x="416" y="274" text-anchor="middle">Not a duplicate</text>
+      <text class="t-dim" x="346" y="300">QA replay</text>
+      <text class="t-dim" x="346" y="324">Up to 5 Probable cards per row</text>
+
+      <text class="t t-st" x="650" y="26" style="--st: var(--risk)">Exists · can’t be used for a new request</text>
+      <rect class="card-box dotted" x="650" y="40" width="300" height="310" rx="6" style="--st: var(--risk)"/>
+      <text class="t t-st" x="666" y="68" style="--st: var(--risk)">CONFIRMED · Terminated</text>
+      <text class="t" x="666" y="92">(illustrative group)</text>
+      <text class="t-dim" x="666" y="124">Why it matched</text>
+      <text class="t-dim" x="666" y="148">· Same Tax ID</text>
+      <text class="t-dim" x="666" y="170">· Same legal name after normalization</text>
+      <text class="t-dim" x="666" y="192">· NPI differs</text>
+      <rect class="btn-x" x="666" y="214" width="130" height="30" rx="4"/><text class="ve-x" x="731" y="235">✕</text>
+      <rect class="btn" x="806" y="214" width="90" height="30" rx="4"/><text class="t" x="851" y="234" text-anchor="middle">Compare</text>
+      <text class="t t-st" x="666" y="270" style="--st: var(--risk)">Terminated – not available</text>
+      <text class="t t-st" x="666" y="288" style="--st: var(--risk)">for new requests</text>
+      <text class="t-dim" x="666" y="324">Row held · no Use button</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 9</span>Frame style carries the class: solid is reusable Confirmed, dashed is Probable, dotted is an unavailable Confirmed that still holds the row.</figcaption>
+  </figure>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 200" aria-label="QA replay for Northstar Family Medicine LLC. View all 28 groups with this Tax ID and NPI opens a list sorted by name score. The first page shows 25 rows. Load more adds the last 3. 25 plus 3 equals 28.">
+      <text class="t" x="30" y="28">View all 28 groups with this Tax ID and NPI</text>
+      <g class="ve-dim"><path class="ext" d="M30 50 V70 M726 50 V70"/><path class="ln" d="M30 64 H726 M26 68 l8 -8 M722 68 l8 -8"/><text x="378" y="58">first page · 25</text></g>
+      <g class="ve-dim"><path class="ext" d="M872 50 V70 M952 50 V70"/><path class="ln" d="M872 64 H952 M868 68 l8 -8 M948 68 l8 -8"/><text x="912" y="58">+ 3</text></g>
+      <rect class="ve-slot is-on" x="30" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="58" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="86" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="114" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="142" y="80" width="24" height="60"/>
+      <rect class="ve-slot is-on" x="170" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="198" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="226" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="254" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="282" y="80" width="24" height="60"/>
+      <rect class="ve-slot is-on" x="310" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="338" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="366" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="394" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="422" y="80" width="24" height="60"/>
+      <rect class="ve-slot is-on" x="450" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="478" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="506" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="534" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="562" y="80" width="24" height="60"/>
+      <rect class="ve-slot is-on" x="590" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="618" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="646" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="674" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="702" y="80" width="24" height="60"/>
+      <rect class="btn" x="742" y="95" width="116" height="30" rx="4"/><text class="t" x="800" y="115" text-anchor="middle">Load more</text>
+      <rect class="ve-slot" x="872" y="80" width="24" height="60"/><rect class="ve-slot" x="900" y="80" width="24" height="60"/><rect class="ve-slot" x="928" y="80" width="24" height="60"/>
+      <text class="t-dim" x="30" y="168">sorted by name score · first row 60%</text>
+      <text class="t-dim" x="952" y="168" text-anchor="end">second page starts at 22%</text>
+      <text class="t-dim" x="30" y="192">No five-card cap here: the list pages until every same-NPI group is shown.</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 10</span>QA replay: View all for Northstar returns 25 rows, then 3 more on Load more, for all 28.</figcaption>
+  </figure>
+  <p>A reusable Confirmed has no override: the row stays held until the specialist uses the group. “Not a duplicate” needs a reason, and “Other” needs a comment. If the check itself fails, the row is not held and the panel says it will be checked again at submit. The unavailable card is illustrative.</p>
+  <div class="note">
+    <p><span class="chip warn">Not wired yet</span> The panel, service, and submit guard are deployed in QA. On 10 Nov 2026 the active PAR form (version 118) and its active submit procedure (version 31) reference none of them, so specialists do not see this panel yet.</p>
+  </div>
+</section>
+
+<section id="drift" data-step="drift">
+  <p class="ve-label caps">8 · Drift</p>
+  <h2>The design doc still says 85% and a Related class; the code does not</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 300" aria-label="Comparison of three layers. Similarity cut: original design 85 percent, developer spec 85 percent hard-coded, built class 80. Classes: design has Confirmed, Probable, Related, Insufficient; spec has Confirmed, Probable, Different; built has Confirmed, Probable, Different, or dropped. Below the cut: design shows Related for any same Tax ID; spec and built show Different only with the same NPI, otherwise nothing.">
+      <text class="t" x="330" y="30" text-anchor="middle">Original design</text>
+      <text class="t-dim" x="330" y="50" text-anchor="middle">not shipped</text>
+      <text class="t" x="580" y="30" text-anchor="middle">Developer POC spec</text>
+      <text class="t-dim" x="580" y="50" text-anchor="middle">background</text>
+      <text class="t t-st" x="830" y="30" text-anchor="middle">Built class</text>
+      <text class="t-dim" x="830" y="50" text-anchor="middle">read 10 Nov 2026</text>
+
+      <text class="t" x="20" y="96">Similarity cut</text>
+      <rect class="card-box dashed" x="210" y="70" width="240" height="44" rx="4"/><text class="t" x="330" y="97" text-anchor="middle">85%</text>
+      <rect class="card-box dotted" x="460" y="70" width="240" height="44" rx="4"/><text class="t" x="580" y="97" text-anchor="middle">85% hard-coded</text>
+      <rect class="card-box" x="710" y="70" width="240" height="44" rx="4" style="--st: var(--accent)"/><text class="t t-st" x="830" y="97" text-anchor="middle">80</text>
+
+      <text class="t" x="20" y="160">Classes</text>
+      <rect class="card-box dashed" x="210" y="128" width="240" height="60" rx="4"/><text class="t" x="330" y="153" text-anchor="middle">Confirmed · Probable</text><text class="t" x="330" y="175" text-anchor="middle">Related · Insufficient</text>
+      <rect class="card-box dotted" x="460" y="128" width="240" height="60" rx="4"/><text class="t" x="580" y="153" text-anchor="middle">Confirmed · Probable</text><text class="t" x="580" y="175" text-anchor="middle">Different</text>
+      <rect class="card-box" x="710" y="128" width="240" height="60" rx="4" style="--st: var(--accent)"/><text class="t" x="830" y="153" text-anchor="middle">Confirmed · Probable</text><text class="t" x="830" y="175" text-anchor="middle">Different · or dropped</text>
+
+      <text class="t" x="20" y="234">Below the cut</text>
+      <rect class="card-box dashed" x="210" y="202" width="240" height="60" rx="4"/><text class="t" x="330" y="227" text-anchor="middle">Related for any</text><text class="t" x="330" y="249" text-anchor="middle">same Tax ID</text>
+      <rect class="card-box dotted" x="460" y="202" width="240" height="60" rx="4"/><text class="t" x="580" y="227" text-anchor="middle">Different only with</text><text class="t" x="580" y="249" text-anchor="middle">same Tax ID + NPI</text>
+      <rect class="card-box" x="710" y="202" width="240" height="60" rx="4" style="--st: var(--accent)"/><text class="t" x="830" y="227" text-anchor="middle">Different if same NPI</text><text class="t" x="830" y="249" text-anchor="middle">else not shown</text>
+      <text class="t-dim" x="210" y="290">Dashed: proposed, not built · dotted: POC spec · solid: what the class does</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 11</span>Read the solid column for current behavior; the 85% cut never shipped.</figcaption>
+  </figure>
+  <p>The design also proposed match-weight metadata and a decision record. Neither exists, and the spec excluded both. The design’s Insufficient “check the Tax ID” card and any cross-Tax-ID name search are not part of this algorithm. The <a href="practice-location-duplicate-check.html">Practice Location Duplicate Check</a> also uses 80%, but on street names after an NPI and house-number gate.</p>
+</section>
+
+<section id="next">
+  <p class="ve-label caps">9 · Next steps</p>
+  <h2>Six changes to the core would remove most false Probables and missed matches</h2>
+  <p>An audit on 10 Nov 2026 found no defects. The length pre-filter is exact: it skips only pairs that cannot reach 80. Confirmed stays strict, because fuzzy scoring can only produce Probable. The gaps are in what the core treats as the same. Every candidate already shares the Tax ID, so sister practices look alike, and one differing word barely moves the score. Abbreviations, accents and “dba” names push real duplicates below 80.</p>
+  <figure>
+    <div class="cases">
+      <div class="case" data-st="risk"><span class="chip risk">False Probable</span><h3>Only the number differs</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Riverside Pediatrics Group 1 against Riverside Pediatrics Group 2 scores 95, so two different groups are shown as Probable.">
+          <text class="t" x="8" y="18">Riverside Pediatrics Group <tspan class="mk">1</tspan></text>
+          <text class="t-dim" x="8" y="54">Riverside Pediatrics Group <tspan class="mk">2</tspan></text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="190" cy="92" r="6"/><text class="t-dim" x="210" y="97">95</text>
+          <text class="t t-st" x="8" y="120">Probable · different group</text></svg></div>
+      <div class="case" data-st="risk"><span class="chip risk">False Probable</span><h3>Region word differs</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="North Bay Pediatric Associates against South Bay Pediatric Associates scores 88: Probable.">
+          <text class="t" x="8" y="18"><tspan class="mk">North</tspan> Bay Pediatric Associates</text>
+          <text class="t-dim" x="8" y="54"><tspan class="mk">South</tspan> Bay Pediatric Associates</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="177" cy="92" r="6"/><text class="t-dim" x="210" y="97">88</text>
+          <text class="t t-st" x="8" y="120">Probable · different group</text></svg></div>
+      <div class="case" data-st="risk"><span class="chip risk">False Probable</span><h3>Specialty differs</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Valley Medicine Radiology against Valley Medicine Cardiology scores 84: Probable.">
+          <text class="t" x="8" y="18">Valley Medicine <tspan class="mk">Radi</tspan>ology</text>
+          <text class="t-dim" x="8" y="54">Valley Medicine <tspan class="mk">Cardi</tspan>ology</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="170" cy="92" r="6"/><text class="t-dim" x="210" y="97">84</text>
+          <text class="t t-st" x="8" y="120">Probable · different group</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Ambiguous</span><h3>One letter differs</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Smith Orthopedics against Smyth Orthopedics scores 86. It may be a typo or a different surname, so Probable is right but the card should say which letters differ.">
+          <text class="t" x="8" y="18">Sm<tspan class="mk">i</tspan>th Orthopedics</text>
+          <text class="t-dim" x="8" y="54">Sm<tspan class="mk">y</tspan>th Orthopedics</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="173" cy="92" r="6"/><text class="t-dim" x="210" y="97">86</text>
+          <text class="t t-st" x="8" y="120">typo or surname?</text></svg></div>
+    </div>
+    <figcaption><span class="fig-n">Fig. 12</span>Illustrative names: one distinctive word or digit is a small share of the character pairs, so sister practices clear 80.</figcaption>
+  </figure>
+  <figure>
+    <div class="ve-table"><table aria-label="Seven illustrative name pairs that are the same group but miss: typed name, existing name, score, and cause. Four score below 80 and are not shown. Three score 90 to 93 and are Probable when their cores should be equal.">
+      <thead><tr><th>Typed</th><th>Existing</th><th class="num">Score</th><th>Cause</th></tr></thead>
+      <tbody>
+        <tr><td>Univ Physicians Ctr<small>core: univ physicians ctr</small></td><td>University Physicians Center<small>core: university physicians center</small></td><td class="num">63</td><td><span class="chip warn">Missed</span> Abbreviations are not expanded</td></tr>
+        <tr><td>Northeast Ortho Assoc<small>core: northeast ortho assoc</small></td><td>Northeast Orthopedic Associates<small>core: northeast orthopedic associates</small></td><td class="num">73</td><td><span class="chip warn">Missed</span> Abbreviations are not expanded</td></tr>
+        <tr><td>Clínica José<small>core: clínica josé</small></td><td>Clinica Jose<small>core: clinica jose</small></td><td class="num">70</td><td><span class="chip warn">Missed</span> The core keeps accented letters</td></tr>
+        <tr><td>Riverside Health LLC dba Sunrise Pediatrics<small>core: riverside health llc dba sunrise pediatrics</small></td><td>Riverside Health LLC<small>core: riverside health</small></td><td class="num">54</td><td><span class="chip warn">Missed</span> “dba” is not handled, so the trade name is scored as part of the legal name</td></tr>
+        <tr><td>Riverside Health, P.C.<small>core: riverside health</small></td><td>Riverside Health, A Professional Corporation<small>core: riverside health a professional</small></td><td class="num">68</td><td><span class="chip warn">Missed</span> The long-form suffix is not in the list; only “corporation” comes off</td></tr>
+        <tr><td>Riverside Health P. C. · L. L. C.<small>core: riverside health p c · l l c</small></td><td>Riverside Health<small>core: riverside health</small></td><td class="num">93 · 90</td><td><span class="chip warn">Not stripped</span> Spaced letters are not seen as suffix words, so the cores are not equal</td></tr>
+        <tr><td>Riverside Health S.C. · LC · MD PA<small>core: riverside health sc · lc · md</small></td><td>Riverside Health<small>core: riverside health</small></td><td class="num">93</td><td><span class="chip warn">Not stripped</span> sc, lc and md are missing from the suffix list; pa comes off, then md stops it</td></tr>
+      </tbody>
+    </table></div>
+    <figcaption><span class="fig-n">Fig. 13</span>Illustrative names: the same group spelled another way falls below 80, or stays Probable when its core should be equal.</figcaption>
+  </figure>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 330" aria-label="Before and after a richer core. Univ Physicians Ctr moves from 63 to 100. Clínica José from 70 to 100. Northeast Ortho Assoc from 73 to 100. St. Mary's Clinic against Saint Marys Clinic from 81 to 100. A&amp;M Health Services from 84 to 100. The Pediatric Group from 89 to 100. East Bay with an ampersand from 96 to 100. The 80 line is marked.">
+      <path class="tick-key" d="M690 30 V290"/>
+      <text class="ve-tag key" x="690" y="20" text-anchor="middle">80 · hard floor</text>
+      <text class="t-dim" x="20" y="64">Univ Physicians Ctr</text>
+      <path class="ve-e is-hot" d="M512 60 H890"/><circle class="pt" cx="512" cy="60" r="6"/><text class="t-dim" x="498" y="65" text-anchor="end">63</text>
+      <text class="t-dim" x="20" y="100">Clínica José</text>
+      <path class="ve-e is-hot" d="M585 96 H890"/><circle class="pt" cx="585" cy="96" r="6"/><text class="t-dim" x="571" y="101" text-anchor="end">70</text>
+      <text class="t-dim" x="20" y="136">Northeast Ortho Assoc</text>
+      <path class="ve-e is-hot" d="M617 132 H890"/><circle class="pt" cx="617" cy="132" r="6"/><text class="t-dim" x="603" y="137" text-anchor="end">73</text>
+      <text class="t-dim" x="20" y="172">St. Mary’s / Saint Marys</text>
+      <path class="ve-e is-hot" d="M701 168 H890"/><circle class="pt" cx="701" cy="168" r="6"/><text class="t-dim" x="687" y="173" text-anchor="end">81</text>
+      <text class="t-dim" x="20" y="208">A&amp;M Health Services · QA</text>
+      <path class="ve-e is-hot" d="M732 204 H890"/><circle class="pt" cx="732" cy="204" r="6"/><text class="t-dim" x="718" y="209" text-anchor="end">84</text>
+      <text class="t-dim" x="20" y="244">The Pediatric Group</text>
+      <path class="ve-e is-hot" d="M785 240 H890"/><circle class="pt" cx="785" cy="240" r="6"/><text class="t-dim" x="771" y="245" text-anchor="end">89</text>
+      <text class="t-dim" x="20" y="280">East Bay with “&amp;” · QA</text>
+      <path class="ve-e is-hot" d="M858 276 H890"/><circle class="pt" cx="858" cy="276" r="6"/><text class="t-dim" x="844" y="281" text-anchor="end">96</text>
+      <text class="t t-st" x="912" y="172">100</text>
+      <text class="t-dim" x="20" y="316">Open circle: score today · arrowhead: equal cores after changes 2 and 3 · scale 20 to 100 as in Fig. 6</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 14</span>A richer core turns seven near-misses into equal cores; they stay Probable, never Confirmed.</figcaption>
+  </figure>
+  <div class="ve-table"><table>
+    <thead><tr><th>#</th><th>Change</th><th>Where</th><th>Fixes</th><th>Risk</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><b>Number veto.</b> If both names contain digits and the digits differ, return no score.</td><td><code>scoreIfSimilar</code></td><td>Group 1 vs Group 2, Suite 100 vs 200</td><td><span class="chip ok">Low</span></td></tr>
+      <tr><td class="num">2</td><td><b>Richer core.</b> Fold accents, drop <code>and</code> and a leading <code>the</code>, join spaced single letters (<code>p c</code> → <code>pc</code>), and expand a short abbreviation list: st, ctr, assoc, univ, ortho, med, grp, svcs, hosp.</td><td><code>normalizeCoreName</code> only; the exact name stays as it is</td><td>Fig. 13 abbreviations, accents, spaced suffix; Fig. 14</td><td><span class="chip warn">Medium</span><small>“st” may mean street; apply it only as a first word</small></td></tr>
+      <tr><td class="num">3</td><td><b>More suffix words.</b> lc, sc, plc, psc, ps, apc, lllp, limited, chartered, chtd, and the phrases “a professional corporation” and “professional association”.</td><td><code>LEGAL_SUFFIXES</code></td><td>Long-form and missing suffixes</td><td><span class="chip ok">Low</span></td></tr>
+      <tr><td class="num">4</td><td><b>Trade names.</b> Split on <code>dba</code>, <code>d b a</code> or “doing business as”, score each side, and keep the best. Test each side for the exact name too.</td><td><code>classifyCandidate</code></td><td>Trade-name case</td><td><span class="chip warn">Medium</span><small>can add Confirmed hits</small></td></tr>
+      <tr><td class="num">5</td><td><b>“Differs by” hint.</b> When exactly one distinctive word differs, show it on the card, for example “North → South”.</td><td><code>prmSimilarRecordsPanel</code> and the match response</td><td>Fig. 12 region, specialty and one-letter cases</td><td><span class="chip ok">Low</span><small>does not change the score</small></td></tr>
+      <tr><td class="num">6</td><td><b>Regression tests.</b> One assertion per case in Fig. 12–14, so a rule change shows as a score change.</td><td><code>PRM_DuplicateMatchNormalizerTest</code></td><td>Guards changes 1–5</td><td><span class="chip ok">Low</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Two product decisions remain. First, equal cores with different suffixes, such as LLC against Inc, are Probable at 100 today; should they be Confirmed? Second, the 80 floor: the recommendation is to keep it, because changes 1 and 2 fix more than moving it either way. Scores in this section come from a Python port of the Apex logic, run 10 Nov 2026, and need re-checking in Apex.</p>
+</section>
+
+<section class="sources" aria-label="Sources">
+  <p class="ve-label caps">Sources</p>
+  <p><code>IBXQA/force-app/main/default/classes/PRM_DuplicateMatchNormalizer.cls</code> and <code>PRM_DuplicateMatchNormalizerTest.cls</code> (read 10 Nov 2026) — cleaning, suffixes, Dice score, 80 threshold, unit-test names and scores.</p>
+  <p><code>IBXQA/force-app/main/default/classes/PRM_DuplicateMatchService.cls</code> and <code>PRM_DuplicateMatchServiceTest.cls</code> (10 Nov 2026) — rules, reasons, sort order, five-card cap, 25-row pages, not-reusable reasons.</p>
+  <p><code>IBXQA/force-app/main/default/lwc/prmSimilarRecordsPanel/</code> (10 Nov 2026) — card wording and the fail-open error message.</p>
+  <p>QA replay through the deployed service, 10 Nov 2026, inputs from <code>IBXQA/requirements/SOQL/2026-11-05_DuplicateGroupCheckDemoExamples.md</code>. Activation check: <code>IBXQA/requirements/SOQL/2026-11-10_DuplicateGroupExplainerActivationCheck.md</code>.</p>
+  <p>Population counts: <code>IBXQA/requirements/SOQL/2026-11-04_DuplicateGroupCheckDesign.md</code> (QA sandbox, 4 Nov 2026). Background: <code>Duplicate_Group_Check_Solution_Design.md</code> and <code>Duplicate_Group_Check_POC_Developer_Spec.md</code>.</p>
+  <p>Next steps (10 Nov 2026): audit of the two classes above, with scores from a Python port of <code>normalizeCoreName</code> and <code>calculateDice</code>; not yet re-run in Apex. All names in Fig. 12 and 13 and five of the seven in Fig. 14 are illustrative; A&amp;M and East Bay are QA replay names.</p>
+  <p>Group names and scores are real QA replay results unless marked; the unavailable card and the cleaning examples are illustrative or unit-test names.</p>
+</section>
+</main>
+</body>
+</html>

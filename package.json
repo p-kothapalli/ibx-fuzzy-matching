@@ -1,0 +1,15 @@
+{
+  "name": "ibx-fuzzy-matching",
+  "private": true,
+  "version": "1.0.0",
+  "description": "IBX PAR fuzzy matching: group-name duplicate check and practice-location duplicate check (Apex + LWC) with solution design",
+  "scripts": {
+    "test": "npm run test:unit",
+    "test:unit": "sfdx-lwc-jest",
+    "test:unit:coverage": "sfdx-lwc-jest --coverage",
+    "test:unit:watch": "sfdx-lwc-jest --watch"
+  },
+  "devDependencies": {
+    "@salesforce/sfdx-lwc-jest": "^7.0.2"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+.sfdx/
+.sf/
+.localdevserver/
+coverage/
+*.log
+.DS_Store
+.idea/
+.vscode/
+# Never commit real QA identifiers or org auth files
+*.key
+*.sfdx-auth*
+local-inputs/

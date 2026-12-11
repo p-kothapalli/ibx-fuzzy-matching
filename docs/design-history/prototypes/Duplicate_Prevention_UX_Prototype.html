@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duplicate Prevention — Clickable UX Prototype (QA-grounded)</title>
+<style>
+  :root {
+    --brand: #0176d3; --brand-dark: #014486; --text: #181818; --weak: #5c5c5c;
+    --border: #e5e5e5; --bg: #f3f3f3; --card: #fff; --radius: 4px;
+    --conf-fg: #ba0517; --conf-bg: #fddde3;
+    --prob-fg: #8c4b02; --prob-bg: #fef1cd;
+    --hist-fg: #0b5cab; --hist-bg: #d8e6fe;
+    --rel-fg: #2e844a;  --rel-bg: #cdefc4;
+    --ins-fg: #444;     --ins-bg: #ececec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.45 -apple-system, "Salesforce Sans", "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); }
+  header.app { background: #032d60; color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header.app h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header.app .sub { opacity: .8; font-size: 12px; }
+  header.app .controls { margin-left: auto; display: flex; gap: 16px; align-items: center; font-size: 12px; }
+  header.app label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  nav.tabs { display: flex; gap: 2px; background: #fff; border-bottom: 1px solid var(--border); padding: 0 20px; }
+  nav.tabs button { border: 0; background: none; padding: 12px 14px; font: inherit; cursor: pointer; color: var(--weak); border-bottom: 3px solid transparent; }
+  nav.tabs button[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+  main { padding: 16px 20px 60px; max-width: 1400px; margin: 0 auto; }
+  section.tab { display: none; }
+  section.tab.active { display: block; }
+  .grid { display: grid; grid-template-columns: minmax(360px, 5fr) 7fr; gap: 16px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 2px 2px rgba(0,0,0,.05); margin-bottom: 16px; }
+  .card > .hd { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card > .hd h2 { font-size: 14px; margin: 0; font-weight: 600; }
+  .card > .bd { padding: 16px; }
+  .card > .ft { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+  .omni-step { border-left: 4px solid #7526e3; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--weak); margin-bottom: 4px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 7px 10px; border: 1px solid #c9c9c9; border-radius: var(--radius); font: inherit; background: #fff; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+  .btn { border: 1px solid #c9c9c9; background: #fff; color: var(--brand); padding: 6px 14px; border-radius: var(--radius); font: inherit; cursor: pointer; }
+  .btn:hover:not([disabled]) { background: #f3f3f3; }
+  .btn.brand { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn.brand:hover:not([disabled]) { background: var(--brand-dark); }
+  .btn.destructive { color: var(--conf-fg); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn.sm { padding: 3px 10px; font-size: 12px; }
+  .hint { color: var(--weak); font-size: 12px; }
+  code, .mono { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+  .sp { color: var(--conf-fg); background: var(--conf-bg); border-radius: 2px; padding: 0 1px; font-weight: 700; }
+  .keybox { background: #fafaf9; border: 1px dashed #c9c9c9; border-radius: var(--radius); padding: 8px 10px; margin-top: 4px; }
+  .keybox div { margin: 2px 0; }
+  .banner { padding: 10px 14px; border-radius: var(--radius); margin-bottom: 12px; display: flex; gap: 10px; align-items: flex-start; }
+  .banner.err { background: var(--conf-bg); color: #3e0a0f; border: 1px solid #f5a3b1; }
+  .banner.warn { background: var(--prob-bg); color: #4a2a00; border: 1px solid #f9d58b; }
+  .banner.ok { background: var(--rel-bg); color: #0c3d1b; border: 1px solid #91db8b; }
+  .banner.info { background: var(--hist-bg); color: #032d60; border: 1px solid #aacbff; }
+  .banner strong { display: block; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  .badge::before { font-size: 11px; }
+  .b-confirmed { color: var(--conf-fg); background: var(--conf-bg); } .b-confirmed::before { content: "⛔"; }
+  .b-probable { color: var(--prob-fg); background: var(--prob-bg); } .b-probable::before { content: "⚠"; }
+  .b-historical { color: var(--hist-fg); background: var(--hist-bg); } .b-historical::before { content: "↺"; }
+  .b-related { color: var(--rel-fg); background: var(--rel-bg); } .b-related::before { content: "≈"; }
+  .b-insufficient { color: var(--ins-fg); background: var(--ins-bg); } .b-insufficient::before { content: "?"; }
+  .b-resolved { color: #fff; background: #2e844a; } .b-resolved::before { content: "✓"; }
+  .cand { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; background: #fff; }
+  .cand.c-confirmed { border-left: 4px solid var(--conf-fg); }
+  .cand.c-probable { border-left: 4px solid #dd7a01; }
+  .cand.c-historical { border-left: 4px solid var(--hist-fg); }
+  .cand.c-related { border-left: 4px solid var(--rel-fg); }
+  .cand.c-insufficient { border-left: 4px solid #939393; }
+  .cand .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cand .name { font-weight: 600; font-size: 14px; }
+  .cand .score { margin-left: auto; font-weight: 700; font-size: 12px; color: var(--weak); }
+  .cand .meta { color: var(--weak); font-size: 12px; margin: 4px 0 8px; }
+  .cand .meta span + span::before { content: " · "; }
+  .signals { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+  .signals li { font-size: 11px; padding: 2px 6px; border-radius: 3px; background: #f3f3f3; }
+  .signals li.pos { background: #ebf7e6; color: #194e31; }
+  .signals li.neg { background: #feded8; color: #8e030f; }
+  .signals li.zero { background: #f3f3f3; color: var(--weak); }
+  .signals li b { font-family: Menlo, Consolas, monospace; }
+  .cand .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cand .note { font-size: 12px; background: var(--prob-bg); padding: 6px 8px; border-radius: 3px; margin-bottom: 8px; }
+  details.related { margin-top: 6px; }
+  details.related summary { cursor: pointer; color: var(--brand); font-size: 12px; margin-bottom: 8px; }
+  .tag { display: inline-block; font: 600 10px/1.6 Menlo, Consolas, monospace; padding: 0 6px; border-radius: 3px; color: #fff; vertical-align: middle; white-space: nowrap; }
+  .t-omni { background: #7526e3; } .t-lwc { background: #032d60; } .t-apex { background: #a96404; }
+  .t-ootb { background: #0176d3; } .t-config { background: #747474; } .t-existing { background: #2e844a; }
+  .t-new::after { content: " NEW"; color: #ffd27a; }
+  body.hide-tags .tag { display: none; }
+  .legend { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.t th, table.t td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.t th { background: #fafaf9; font-weight: 600; color: var(--weak); }
+  table.t td.diff { background: #fff4e5; }
+  table.t td.same { color: var(--weak); }
+  .pass { color: #2e844a; font-weight: 700; } .fail { color: var(--conf-fg); font-weight: 700; }
+  .layers { display: grid; gap: 8px; }
+  .layer { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: #fff; display: grid; grid-template-columns: 170px 1fr; gap: 12px; }
+  .layer .ln { font-weight: 700; color: var(--brand-dark); }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(8,7,7,.5); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: var(--radius); width: min(900px, 100%); max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,.3); }
+  .modal .hd { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .modal .hd h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .modal .hd .x { margin-left: auto; }
+  .modal .bd { padding: 16px; overflow: auto; }
+  .modal .ft { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: #fafaf9; }
+  .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #2e844a; color: #fff; padding: 10px 16px; border-radius: var(--radius); z-index: 60; max-width: 760px; box-shadow: 0 2px 8px rgba(0,0,0,.25); display: none; }
+  .toast.show { display: block; }
+  .toast.err { background: var(--conf-fg); }
+  .empty { text-align: center; color: var(--weak); padding: 24px; }
+  .scenario { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 12px; }
+  .scenario .field { margin: 0; min-width: 320px; }
+  h3 { font-size: 13px; margin: 16px 0 8px; }
+  ul.tight { margin: 4px 0; padding-left: 18px; }
+
+  /* ── Lightning OmniScript runtime look (matches the PAR Group step, v118) ── */
+  .os-grid { display: grid; grid-template-columns: minmax(560px, 8fr) minmax(320px, 4fr); gap: 16px; align-items: start; }
+  .os-frame { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); display: grid; grid-template-columns: 1fr 210px; }
+  .os-frame.no-chart { grid-template-columns: 1fr; }
+  .os-frame.no-chart .os-chart { display: none; }
+  .os-main { padding: 20px 24px 0; min-width: 0; }
+  .os-step-title { font-size: 20px; font-weight: 400; margin: 0 0 16px; color: #080707; }
+  .os-chart { border-left: 1px solid var(--border); padding: 20px 16px; background: #fafaf9; }
+  .os-chart ol { list-style: none; margin: 0; padding: 0; }
+  .os-chart li { position: relative; padding: 0 0 18px 24px; font-size: 13px; color: var(--weak); }
+  .os-chart li::before { content: ""; position: absolute; left: 4px; top: 4px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #c9c9c9; background: #fff; }
+  .os-chart li::after { content: ""; position: absolute; left: 9px; top: 18px; bottom: 2px; width: 2px; background: #e5e5e5; }
+  .os-chart li:last-child::after { display: none; }
+  .os-chart li.done::before { background: var(--brand); border-color: var(--brand); }
+  .os-chart li.current { color: var(--text); font-weight: 700; }
+  .os-chart li.current::before { border-color: var(--brand); box-shadow: 0 0 0 3px #d8e6fe; }
+  .os-block { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; }
+  .os-block > .os-block-hd { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #f3f3f3; border-bottom: 1px solid var(--border); font-weight: 700; }
+  .os-block > .os-block-hd .icons { margin-left: auto; display: flex; gap: 4px; }
+  .os-block > .os-block-bd { padding: 14px; }
+  .os-block.flat { border: 0; }
+  .os-block.flat > .os-block-hd { display: none; }
+  .os-block.flat > .os-block-bd { padding: 0; }
+  .icon-btn { width: 28px; height: 28px; border: 1px solid #c9c9c9; border-radius: var(--radius); background: #fff; color: var(--brand); font: 700 15px/1 Arial, sans-serif; cursor: pointer; }
+  .os-el { margin-bottom: 14px; }
+  .os-el > label { display: block; font-size: 12px; color: #444; margin-bottom: 4px; }
+  .os-el > label abbr { color: #ba0517; text-decoration: none; margin-right: 2px; }
+  .os-el input { width: 100%; padding: 0 12px; height: 32px; border: 1px solid #c9c9c9; border-radius: var(--radius); font: inherit; background: #fff; }
+  .os-el input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 3px #0176d3; }
+  .os-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .os-ta { position: relative; }
+  .os-ta .lookup-ico { position: absolute; right: 10px; top: 26px; color: #939393; pointer-events: none; }
+  .os-ta-list { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; background: #fff; border: 1px solid #c9c9c9; border-radius: var(--radius); box-shadow: 0 2px 6px rgba(0,0,0,.16); display: none; }
+  .os-ta-list.open { display: block; }
+  .os-ta-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; font: inherit; cursor: pointer; }
+  .os-ta-list button:hover { background: #f3f3f3; }
+  .os-ta-list .hint { padding: 6px 12px; display: block; border-top: 1px solid var(--border); }
+  .os-validation { color: #ba0517; font-size: 13px; margin: -6px 0 14px; }
+  .os-muted { opacity: .55; }
+  .os-muted .os-el input { background: #fafaf9; }
+  .os-radio { display: flex; gap: 16px; font-size: 13px; }
+  .os-nav { display: flex; gap: 8px; align-items: center; padding: 16px 0 20px; border-top: 1px solid var(--border); margin-top: 8px; }
+  .os-nav .spacer { flex: 1; }
+  .slot { position: relative; }
+  body:not(.hide-tags) .slot { outline: 1px dashed #7526e3; outline-offset: 4px; border-radius: 2px; margin-top: 18px; }
+  body:not(.hide-tags) .slot > .slot-tag { position: absolute; top: -20px; left: 0; }
+  body.hide-tags .slot > .slot-tag { display: none; }
+  .slot-existing { outline-color: #2e844a !important; }
+
+  /* prmSimilarRecordsPanel, rendered with SLDS inside the OmniScript block */
+  .srp { margin-bottom: 14px; }
+  .srp-hd { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .srp-hd { flex-wrap: wrap; }
+  .srp-hd h3 { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .srp.has-error .srp-err { display: block; }
+  .srp-err { display: none; color: #ba0517; font-size: 13px; margin-top: 4px; }
+  .srp .cand { box-shadow: none; }
+  .srp .cand .top .name { color: var(--brand); text-decoration: none; }
+  .srp-why { font-size: 12px; color: var(--weak); margin: 0 0 6px; }
+  .kv { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+  .kv td { padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .kv td:first-child { font-family: Menlo, Consolas, monospace; color: var(--brand-dark); width: 46%; overflow-wrap: anywhere; }
+  .kv td:nth-child(2) { font-family: Menlo, Consolas, monospace; word-break: break-all; }
+  .cfg-toggles { display: grid; gap: 6px; margin-top: 10px; font-size: 12px; }
+  .cfg-toggles label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  pre.code { background: #f8f8f8; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; font: 12px/1.5 Menlo, Consolas, monospace; overflow: auto; white-space: pre; margin: 6px 0 12px; }
+  @media (max-width: 1200px) { .os-grid { grid-template-columns: 1fr; } }
+  body.hide-designer .os-grid { grid-template-columns: 1fr; }
+  body.hide-designer #osSide { display: none; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div>
+    <h1>Duplicate prevention: clickable UX prototype</h1>
+    <div class="sub">Grounded in QA (<code>[org-alias]</code>) records · Persona: PDM Specialist · Prototype only, saves nothing</div>
+  </div>
+  <div class="controls">
+    <label title="Designer properties and prototype notes beside the Group step"><input type="checkbox" id="toggleDesigner" checked> Show designer panel</label>
+    <label><input type="checkbox" id="toggleTags" checked> Show build labels</label>
+    <label title="Proposed custom permission for data stewards"><input type="checkbox" id="toggleSteward"> Simulate data-steward permission</label>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="tabGroup">1 · Group step (Account)</button>
+  <button role="tab" aria-selected="false" data-tab="tabLocation">2 · Practice Location step</button>
+  <button role="tab" aria-selected="false" data-tab="tabEnforce">3 · Enforcement &amp; audit</button>
+  <button role="tab" aria-selected="false" data-tab="tabSpec">4 · Scoring spec &amp; tests</button>
+</nav>
+
+<main>
+  <div class="legend hint" style="margin-bottom:12px">
+    Build labels:
+    <span class="tag t-omni">OmniScript</span>
+    <span class="tag t-lwc">LWC</span>
+    <span class="tag t-apex">Apex</span>
+    <span class="tag t-ootb">OOTB</span>
+    <span class="tag t-config">Config</span>
+    <span class="tag t-existing">Existing</span>
+    <span class="tag t-lwc t-new">x</span> = proposed new component
+  </div>
+
+  <!-- ═══════════════ TAB 1: GROUP / ACCOUNT ═══════════════ -->
+  <section class="tab active" id="tabGroup" role="tabpanel">
+    <div class="banner info">
+      <div>
+        <strong>Replay: 21 Oct 2025, manual entry that created duplicate <code>[sf-id]</code></strong>
+        Today the group typeahead accepts free text. When nothing is selected, <code>ExistingGroupId</code> stays blank and DataRaptor
+        <code>PRMCreateGroupRecords</code> saves <code>Source System ID = TaxId + "-" + typed text</code> without trimming it. The leading space below is what produced the second Account.
+        The Group Name type-ahead looks up existing groups by Tax ID / NPI, but it also accepts free text, and here the name was typed. Edit the fields, pick from the Group Name drop-down, or press Next to see the panel react.
+      </div>
+    </div>
+
+    <div class="os-grid">
+      <!-- Left: what the specialist sees in the Lightning OmniScript runtime -->
+      <div>
+        <div class="os-frame" id="osFrame">
+          <div class="os-main">
+            <h1 class="os-step-title" id="osStepTitle">Group</h1>
+
+            <div class="os-block" id="osBlock">
+              <div class="os-block-hd">
+                <span id="osBlockTitle">Group Information</span>
+                <span class="tag t-omni" id="osBlockTag">Block GroupInformation · repeat, limit 4 (existing)</span>
+                <span class="icons" id="osRepeatIcons"><button class="icon-btn" title="Add (repeat)" aria-label="Add">+</button><button class="icon-btn" title="Delete (repeat)" aria-label="Delete">−</button></span>
+              </div>
+              <div class="os-block-bd">
+                <div class="os-muted" id="osPre"></div>
+                <div class="os-row">
+                  <div class="os-el">
+                    <label for="gNpi"><abbr title="required">*</abbr><span id="lblNpi">Group NPI</span></label>
+                    <input id="gNpi" value="[npi]" maxlength="10" autocomplete="off">
+                  </div>
+                  <div class="os-el">
+                    <label for="gTax"><abbr title="required">*</abbr><span id="lblTax">Group Tax ID</span></label>
+                    <input id="gTax" value="[tax-id]" maxlength="9" autocomplete="off">
+                  </div>
+                </div>
+
+                <div class="slot slot-existing os-el" id="gSelSlot">
+                  <span class="tag t-lwc slot-tag" id="gSelTag">prmTextElementOverrideForGroupSelection (existing)</span>
+                  <div id="gSelBody" class="hint">Renders nothing until an existing group is chosen; then shows <b>Change Group</b> and opens its Group Selection modal for locations.</div>
+                </div>
+
+                <div class="os-el os-ta" style="margin-top:18px">
+                  <label for="gName"><abbr title="required">*</abbr><span id="lblName">Group Name</span></label>
+                  <input id="gName" value=" [individual-provider] LLC" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gTaList">
+                  <span class="lookup-ico" aria-hidden="true">⌕</span>
+                  <div class="os-ta-list" id="gTaList" role="listbox"></div>
+                </div>
+
+                <div class="slot" id="gPanelSlot">
+                  <span class="tag t-lwc t-new slot-tag">Custom LWC element · prmSimilarRecordsPanel</span>
+                  <div class="srp" id="gPanel" aria-live="polite"></div>
+                </div>
+
+                <div class="slot slot-existing" id="gDupValSlot">
+                  <span class="tag t-omni slot-tag">Validation DuplicateAccountError (existing)</span>
+                  <div id="gDupVal" class="hint">Hidden: shows only when <code>PRM_ExistingAccountService</code> finds an Account with this Tax ID and exactly this name.</div>
+                </div>
+
+                <div class="os-muted" id="osRest" style="margin-top:18px"></div>
+              </div>
+            </div>
+
+            <div class="os-nav">
+              <button class="btn" id="gPrev">Previous</button>
+              <span class="spacer"></span>
+              <button class="btn" id="gSave">Save for later</button>
+              <button class="btn brand" id="gNext">Next</button>
+            </div>
+          </div>
+          <aside class="os-chart" aria-label="Step chart">
+            <ol id="osChart"></ol>
+          </aside>
+        </div>
+        <p class="hint" style="margin-top:8px">Field order, labels, widths and required flags are taken from the active QA version of the host OmniScript.
+          The panel is inserted directly after the Group Name type-ahead, inside the block, so each repeated group gets its own panel.</p>
+      </div>
+
+      <!-- Right: designer view + prototype-only annotations -->
+      <div id="osSide">
+        <div class="card">
+          <div class="hd"><h2>OmniScript Designer: element properties</h2><span class="tag t-omni">Custom Lightning Web Component</span>
+            <button class="btn sm" id="hideDesigner" style="margin-left:auto" title="Hide the designer panel and notes (turn back on from the header)">Hide</button></div>
+          <div class="bd">
+            <div class="field">
+              <label for="hostSel">Host OmniScript (reuse targets with a Tax ID + NPI + name type-ahead)</label>
+              <select id="hostSel"></select>
+            </div>
+            <div class="hint" id="hostNote" style="margin-bottom:8px"></div>
+            <table class="kv" id="cfgTable"></table>
+            <div class="cfg-toggles">
+              <label><input type="checkbox" id="cfgBlock" checked> <code>blockonconfirmed</code>: Next is blocked while a confirmed duplicate is unresolved</label>
+              <label><input type="checkbox" id="cfgReview" checked> <code>requirereviewonprobable</code>: probable matches need a decision before Next</label>
+              <label><input type="checkbox" id="cfgScore"> <code>showscore</code>: show points on the match reasons (off for specialists)</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><h2>What will be saved today</h2><span class="tag t-config">PRMCreateGroupRecords formula (existing)</span></div>
+          <div class="bd">
+            <div class="keybox mono" id="gKeyBox"></div>
+            <div class="hint" style="margin-top:6px">Prototype annotation only. This is not rendered in the OmniScript.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd"><h2>Why today's checks did not stop this</h2></div>
+          <div class="bd hint">
+            <ul class="tight">
+              <li><span class="tag t-apex t-existing">PRM_ExistingAccountService</span> (called by the group-selection LWC) finds Accounts through the active EIN <code>Identifier</code>
+                for the Tax ID, then requires <b>exactly</b> the typed name. Any suffix, punctuation or spelling variant passes. It never compares Source System ID.
+                Whether a leading space alone defeats the name comparison has not been verified.</li>
+              <li>It assigns a <code>LIMIT 1</code> query straight to an <code>Account</code> variable, so a known Tax ID typed with a different name throws
+                "List has no rows" and is logged as an exception instead of returning "no match".</li>
+              <li><span class="tag t-ootb">Standard Account Duplicate Rule</span> is Alert / Allow on name and billing address. It never compares Source System ID, and an alert does not stop a DataRaptor save.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TAB 2: PRACTICE LOCATION ═══════════════ -->
+  <section class="tab" id="tabLocation" role="tabpanel">
+    <div class="scenario">
+      <div class="field">
+        <label for="lScenario">Replay scenario (QA records)</label>
+        <select id="lScenario">
+          <option value="A">A · 30 Jun 2025: Ste 105A entered under MLH Conshohocken</option>
+          <option value="B">B · 7 Sep 2026: Ste 105 entered under [individual-provider group]</option>
+          <option value="C" selected>C · Today: someone re-enters the active Ste 105A location</option>
+        </select>
+      </div>
+      <span class="hint" id="lScenarioHint"></span>
+    </div>
+
+    <div class="grid">
+      <div class="card omni-step">
+        <div class="hd">
+          <h2>Practice Location</h2>
+          <span class="tag t-omni">OmniScript address step</span>
+          <span class="tag t-lwc">prmAddLocationAction (existing)</span>
+        </div>
+        <div class="bd">
+          <div class="field">
+            <label for="lName">Practice Name</label>
+            <input id="lName" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="lAcct">Parent Account (group)</label>
+            <input id="lAcct" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="lStreet">Street address (include suite)</label>
+            <input id="lStreet" autocomplete="off">
+          </div>
+          <div class="row3">
+            <div class="field"><label for="lCity">City</label><input id="lCity" autocomplete="off"></div>
+            <div class="field"><label for="lState">State</label><input id="lState" autocomplete="off"></div>
+            <div class="field"><label for="lZip">ZIP</label><input id="lZip" autocomplete="off"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="lNpi">Healthcare Provider NPI</label><input id="lNpi" autocomplete="off"></div>
+            <div class="field"><label for="lEff">Effective From</label><input id="lEff" type="date"></div>
+          </div>
+          <div class="field">
+            <label>Standardized address <span class="tag t-apex">PRM_PreciselyAddressService (existing)</span></label>
+            <div class="keybox mono" id="lStd"></div>
+            <div class="hint">Simulated here. The real flow already calls <code>standardizeAddresses</code>; matching should use its output.</div>
+          </div>
+        </div>
+        <div class="ft">
+          <span class="hint" id="lGateMsg" style="margin-right:auto"></span>
+          <button class="btn">Previous</button>
+          <button class="btn brand" id="lCreate">Create practice location</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="hd">
+            <h2>Similar practice locations</h2>
+            <span class="tag t-lwc t-new">prmSimilarRecordsPanel</span>
+            <span class="tag t-apex t-new">PRM_DuplicateMatchService.findSimilar</span>
+          </div>
+          <div class="bd" aria-live="polite" id="lPanel"></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>Why NPI alone is not a match key</h2></div>
+          <div class="bd hint">
+            NPI <code>[npi]</code> is linked to <b>616</b> practice locations in QA. Several separate practices share Ste 105 and Ste 105A at this address.
+            NPI adds only +5 points, and the panel shows at most five ranked candidates. Other practices at the same address go into a collapsed list.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TAB 3: ENFORCEMENT ═══════════════ -->
+  <section class="tab" id="tabEnforce" role="tabpanel">
+    <div class="card">
+      <div class="hd"><h2>Defense in depth: the screen warns, the server enforces</h2></div>
+      <div class="bd">
+        <div class="layers">
+          <div class="layer">
+            <div class="ln">1 · Screen</div>
+            <div><span class="tag t-lwc t-new">prmSimilarRecordsPanel</span>, one reusable Custom LWC element configured by properties. It goes directly after the name type-ahead in the group step of five OmniScripts (PAR, Add Additional Groups, Off-Cycle, Delegated Practitioner Creation, Ancillary), and in the address steps and <span class="tag t-lwc">prmAddLocationAction (existing)</span>. Its <code>checkValidity()</code> holds the specialist on the step.
+              It calls <span class="tag t-apex t-new">PRM_DuplicateMatchService.findSimilar</span> (<code>with sharing</code>, <code>WITH USER_MODE</code>), so specialists only see records they can access.
+              Choosing an existing group sets <code>GroupTypeAhead-Block:ExistingGroupId</code>, which already makes <code>PRMCreateGroupRecords</code> skip the Account insert.</div>
+          </div>
+          <div class="layer">
+            <div class="ln">2 · Recheck before save</div>
+            <div>The save paths call <span class="tag t-apex t-new">PRM_DuplicateMatchService.assertNoConfirmedDuplicates</span> again immediately before DML: the Integration Procedures
+              <span class="tag t-omni">PRM_CreateGroupScreenRecord</span> <span class="tag t-omni">PRM_OffCycleRecordCreation</span> and the Apex path
+              <span class="tag t-apex">PRM_AddNewLocationUtilityHelper.ensureGroupAccount (existing)</span>. A probable duplicate goes through only if a recorded decision accompanies the request.</div>
+          </div>
+          <div class="layer">
+            <div class="ln">3 · Database key</div>
+            <div><span class="tag t-config t-new">Account.PRM_NormalizedGroupKey__c</span> (Text, Unique, External ID), set in the before-save trigger
+              <span class="tag t-apex">PRM_AccountTriggerHelper (existing)</span>. A unique index is the only control that also stops two simultaneous saves from racing past the check.
+              <b>Prerequisite:</b> clean up existing duplicates, because the index cannot be added while any exist.</div>
+          </div>
+          <div class="layer">
+            <div class="ln">4 · Integrations</div>
+            <div>MuleSoft and the high-volume batch services (<span class="tag t-apex">HVP_GroupService</span> <span class="tag t-apex">PRM_GroupService</span>) upsert on the normalized key instead of inserting.
+              The Apex and DataRaptor paths build Source System ID differently today (<code>TaxId-NPI</code> vs <code>TaxId-Name</code>). The normalized key needs one agreed format (Product Owner decision 1).</div>
+          </div>
+          <div class="layer">
+            <div class="ln">5 · Audit</div>
+            <div><span class="tag t-config t-new">PRM_DuplicateDecision__c</span> records each candidate shown, the action taken, the reason, and the user.
+              It also stores "Reviewed — not a duplicate" pair suppressions with an expiry date, re-evaluated when an identifying field changes.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2>Phased delivery</h2></div>
+      <div class="bd">
+        <table class="t">
+          <thead><tr><th>Phase</th><th>Scope</th><th>Stops the [individual-provider] case?</th></tr></thead>
+          <tbody>
+            <tr><td><b>Quick win</b></td><td>Wrap the typed group name in <code>TRIM</code> in the <code>PRMCreateGroupRecords</code> formula, and require a typeahead selection whenever the Tax ID already belongs to a group. Add a report on Accounts whose normalized Source System ID collides.</td><td>Yes, for this exact whitespace pattern</td></tr>
+            <tr><td><b>Minimum viable</b></td><td>The similar-records panel and match service on the Group and Practice Location steps. Recheck before save in the two Integration Procedures and in the Apex path. Decision log.</td><td>Yes, plus suffix, punctuation, and case variants</td></tr>
+            <tr><td><b>Strategic</b></td><td>Unique normalized key after cleanup. Integration upserts. Pair suppression. Duplicate dashboard and data-steward merge queue.</td><td>Yes, across every channel, including concurrent saves</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2>Decision log for this session</h2><span class="tag t-config t-new">PRM_DuplicateDecision__c</span></div>
+      <div class="bd" id="logBody"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TAB 4: SPEC ═══════════════ -->
+  <section class="tab" id="tabSpec" role="tabpanel">
+    <div class="card">
+      <div class="hd"><h2>Build spec: reusable <code>prmSimilarRecordsPanel</code> OmniScript element</h2><span class="tag t-lwc t-new">LWC</span><span class="tag t-apex t-new">Apex</span></div>
+      <div class="bd">
+        <h3 style="margin-top:0">Bundle</h3>
+<pre class="code">force-app/main/default/lwc/prmSimilarRecordsPanel/
+  prmSimilarRecordsPanel.js-meta.xml   isExposed=true, runtimeNamespace=omnistudio (required for the OmniScript LWC picker)
+  prmSimilarRecordsPanel.js / .html / .css
+  matchDisplay.js                      badge/label maps only; all scoring stays in Apex
+  __tests__/prmSimilarRecordsPanel.test.js   jest.mock('omnistudio/omniscriptBaseMixin', …) as in prmSubmitGuardIPAction</pre>
+<pre class="code">export default class PrmSimilarRecordsPanel extends OmniscriptBaseMixin(LightningElement) {
+    // Custom Lightning Web Component Properties (OmniScript passes them as strings)
+    @api objecttype; @api stepname; @api blockname;
+    @api taxidfield; @api npifield; @api namefield; @api selectedidfield;
+    @api outputnode = 'SimilarGroups'; @api sourceflow; @api maxresults = '5';
+    @api blockonconfirmed = 'true'; @api requirereviewonprobable = 'true'; @api showscore = 'false';
+
+    @api checkValidity() { … }   // called by the OmniScript on Next, as in prmProvideChangeNPITypeAhead
+}</pre>
+        <h3>Behaviour contract</h3>
+        <table class="t">
+          <tbody>
+            <tr><td><b>Reads</b></td><td>The host row from the OmniScript data: <code>[stepname][blockname][row]</code>, or <code>[stepname]</code> when <code>blockname</code> is blank. Field paths are relative and may be nested (<code>GroupTypeAhead-Block:GroupTypeAhead</code>).
+              It searches again only when the Tax ID, NPI or name actually changes, debounced, and only once there is a 9-digit Tax ID or a name of 3+ characters.</td></tr>
+            <tr><td><b>Row</b></td><td>The repeat index comes from the element's JSONPath (<code>PractionerGroup:GroupInformation|2:SimilarGroupsPanel</code>), parsed with <code>/\|(\d+):[^|]*$/</code>.
+              The existing <code>charAt(lastIndexOf(':') - 1)</code> parse in the group-selection LWCs reads one digit and breaks from row 10.</td></tr>
+            <tr><td><b>Calls</b></td><td>Imperative Apex <code>PRM_DuplicateMatchService.findSimilar(request)</code>. No DataRaptor or Integration Procedure, so the scoring has one implementation and is unit-testable.</td></tr>
+            <tr><td><b>Writes</b></td><td><i>Use this group</i>: <code>omniApplyCallResp</code> sets <code>selectedidfield</code> and <code>namefield</code> on that row. This is the full-block rewrite pattern the group-selection LWCs already use,
+              so they, the <code>AccountSelected</code> / <code>SelectedAccountName</code> formulas and <code>PRMCreateGroupRecords</code> react unchanged.
+              It also always writes <code>outputnode</code> on the row: <code>{ status, candidateIds, decisionIds }</code> with status <code>clear | usedExisting | confirmedOpen | probableOpen | reviewed</code>, for the save-path re-check and Save for later.</td></tr>
+            <tr><td><b>Gates</b></td><td><code>checkValidity()</code> returns false while a confirmed match is unresolved (<code>blockonconfirmed</code>) or a probable match has no decision (<code>requirereviewonprobable</code>). Previous and Save for later are never blocked.</td></tr>
+            <tr><td><b>Decides</b></td><td><i>Not a duplicate…</i> and <i>Steward override…</i> open an SLDS modal and call <code>PRM_DuplicateMatchService.recordDecision</code> (writes the proposed <code>PRM_DuplicateDecision__c</code>). Steward override shows only with the proposed custom permission.</td></tr>
+            <tr><td><b>Look</b></td><td>SLDS only, no card chrome, full block width, so it reads as part of the block. Heading <i>Similar groups</i>, SLDS badges, <code>lightning-button</code> neutral/brand, error text in the standard OmniScript red, <code>aria-live="polite"</code>. Points are hidden unless <code>showscore</code> is true.</td></tr>
+          </tbody>
+        </table>
+        <h3>Apex contract</h3>
+<pre class="code">public with sharing class PRM_DuplicateMatchService {
+    @AuraEnabled
+    public static List&lt;Candidate&gt; findSimilar(MatchRequest request)       // WITH USER_MODE: specialists only see records they can open
+    @AuraEnabled
+    public static Id recordDecision(DecisionRequest request)               // PRM_DuplicateDecision__c
+    public static void assertNoConfirmedDuplicates(List&lt;MatchRequest&gt; reqs) // save-path re-check; system mode, returns no record detail
+
+    public class MatchRequest { objectType; taxId; npi; name; zip; excludeIds; maxResults; sourceFlow; }
+    public class Candidate    { recordId; name; classification; score; List&lt;Signal&gt; signals; Map&lt;String,String&gt; display; }
+}</pre>
+        <p class="hint">Candidates come from the active EIN <code>Identifier</code> (the same source as the existing <code>PRM_ExistingAccountService</code>), plus normalized Source System ID and name.
+          Keep <code>PRM_ExistingAccountService</code> for its termed-account message until the panel covers termed groups too, and fix its <code>LIMIT 1</code> assignment either way.</p>
+
+        <h3>Reuse: same component, different properties</h3>
+        <div id="reuseBody"></div>
+
+        <h3>Proof-of-concept checks before build</h3>
+        <ol class="tight hint">
+          <li><b>Row awareness inside a repeat.</b> In this repo only Text Block overrides (<code>prmTextElementOverrideForGroupSelection</code>, <code>prmPractitionerSelector</code>) are proven to read <code>jsonDef.JSONPath</code> inside a repeat block.
+            Confirm a Custom LWC element gets it too. Fallback: pass <code>%GroupInformation|n:GroupTaxId%</code> merge fields as properties. <code>|n</code> already works in this block's formulas, but not yet in LWC properties.
+            Last resort: ship as a Text Block override with a config module keyed by OmniScript type and subtype.</li>
+          <li><b>Next gate inside a repeat.</b> <code>checkValidity()</code> is proven outside repeats (<code>prmProvideChangeNPITypeAhead</code>). Confirm the OmniScript calls it for every repeated instance.</li>
+          <li><b>Hand-off.</b> Confirm that writing <code>ExistingGroupId</code> into row n makes each host's group-selection LWC open its Group Selection modal, as choosing from the type-ahead does today.</li>
+          <li><b>One message, not two.</b> Retire the <code>DuplicateAccountError</code> validation in PAR and Add Additional Groups when the panel goes live.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2>Classification rules</h2></div>
+      <div class="bd">
+        <table class="t">
+          <thead><tr><th>Class</th><th>Group (Account)</th><th>Practice Location</th><th>Screen behaviour</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge b-confirmed">Confirmed</span></td><td>Same normalized Source System ID</td><td>Active, same standardized street + ZIP + <b>same suite</b> + same practice name + same parent Account</td><td>Create is blocked. Use the existing record. Only a data steward can override.</td></tr>
+            <tr><td><span class="badge b-probable">Probable</span></td><td>Same Tax ID + same or similar name</td><td>Active, same street + ZIP + similar practice name, but the suite or parent Account differs</td><td>Create is allowed only after a recorded decision with a reason</td></tr>
+            <tr><td><span class="badge b-historical">Historical</span></td><td>n/a</td><td>Same street + ZIP + similar name, ended on or before the new Effective From date</td><td>Offer Reactivate or Create successor (sets Cross-Reference From/To)</td></tr>
+            <tr><td><span class="badge b-related">Related</span></td><td>Same Tax ID, different name</td><td>Same street + ZIP, different practice</td><td>Shown for information. Never blocks.</td></tr>
+            <tr><td><span class="badge b-insufficient">Insufficient</span></td><td>Name match only, or score of 25 or more</td><td>Score of 35 or more without a stronger rule</td><td>Shown for information. Never blocks.</td></tr>
+          </tbody>
+        </table>
+        <h3>Normalization</h3>
+        <ul class="tight hint">
+          <li>Source System ID: trim, collapse whitespace, remove spaces around <code>-</code>, ignore case, drop <code>.</code> and <code>,</code>. Example: <code>[tax-id]- [individual-provider] LLC</code> becomes <code>[tax-id]-john trzesniowski llc</code>.</li>
+          <li>Street: Street→St, East→E, Suite / # / Unit→Ste. <b>The suite is extracted and kept as its own value, never discarded.</b></li>
+          <li>Names: ignore case and punctuation, and collapse whitespace. Legal suffixes (LLC, Inc, PC, PLLC) are removed only for <i>similarity</i>, never for an <i>exact</i> match.</li>
+          <li>NPI and Tax ID are compared as digits only. Neither can block on its own.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="hd"><h2>Signal weights</h2></div>
+      <div class="bd" id="weightsBody"></div>
+    </div>
+    <div class="card">
+      <div class="hd"><h2>Test cases (run live against the prototype engine)</h2></div>
+      <div class="bd" id="testsBody"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Compare modal -->
+<div class="modal-backdrop" id="cmpModal" role="dialog" aria-modal="true" aria-labelledby="cmpTitle">
+  <div class="modal">
+    <div class="hd"><h2 id="cmpTitle">Compare</h2><span class="tag t-lwc t-new">prmRecordCompareModal</span><button class="btn sm x" data-close>Close</button></div>
+    <div class="bd" id="cmpBody"></div>
+    <div class="ft" id="cmpFt"></div>
+  </div>
+</div>
+
+<!-- Decision / override modal -->
+<div class="modal-backdrop" id="ovrModal" role="dialog" aria-modal="true" aria-labelledby="ovrTitle">
+  <div class="modal" style="width:min(560px,100%)">
+    <div class="hd"><h2 id="ovrTitle">Record a decision</h2><button class="btn sm x" data-close>Cancel</button></div>
+    <div class="bd">
+      <div id="ovrIntro" class="banner warn"></div>
+      <div class="field">
+        <label for="ovrReason">Reason (required)</label>
+        <select id="ovrReason"></select>
+      </div>
+      <div class="field">
+        <label for="ovrComment">Comment (required for "Other")</label>
+        <textarea id="ovrComment" rows="3"></textarea>
+      </div>
+      <div class="hint">Saved to <code>PRM_DuplicateDecision__c</code>. The pair is suppressed until an identifying field changes.</div>
+    </div>
+    <div class="ft"><button class="btn" data-close>Cancel</button><button class="btn brand" id="ovrSave">Save decision</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ═════════════════════════ QA DATA ([org-alias], 2026-10-21) ═════════════════════════ */
+const ACCOUNTS = [
+  { id: '[sf-id]', name: '[individual-provider] LLC', ssid: '[tax-id]-[individual-provider] LLC',
+    taxId: '[tax-id]', npi: '[npi]', vendor: '[vendor/location-no]', type: 'Medical Service Vendor',
+    participating: 'Participating', effFrom: '2017-01-01', effTo: null, created: '2025-05-28',
+    createdBy: 'MuleSoft Integration User', program: 'QIPS Program', relationships: 2, zip: '' }
+];
+const DUP_ACCOUNT = { id: '[sf-id]', created: '2025-10-21' };
+
+const LOCATIONS = [
+  { id: '[sf-id]', name: 'MLH  Conshohocken', account: 'Main Line Healthcare', street: '1100 E Hector St Ste 105',
+    city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', plNumber: '[vendor/location-no]',
+    effFrom: '2006-01-01', effTo: '2025-09-01', created: '2025-05-28', createdBy: 'MuleSoft Integration User', activePractitioners: 0, partial: false },
+  { id: '[sf-id]', name: 'MLH Conshohocken', account: 'MLH Conshohocken', street: '1100 E Hector St Ste 105A',
+    city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', plNumber: '[vendor/location-no]',
+    effFrom: '2025-12-31', effTo: null, created: '2025-06-30', createdBy: '[creator A]', activePractitioners: 2, partial: false },
+  { id: '[sf-id]', name: 'MLH  Conshohocken', account: '[individual-provider group]', street: '1100 E Hector St Ste 105',
+    city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', plNumber: '[vendor/location-no]',
+    effFrom: '2025-09-01', effTo: null, created: '2026-09-07', createdBy: '[creator B]', activePractitioners: 6, partial: false },
+  // Same-building practices sharing NPI [npi] (QA name and address only; other fields not retrieved)
+  { id: 'qa-lankenau', name: 'LANKENAU HEART GROUP', account: '', street: '1100 E Hector St Ste 105', city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', partial: true },
+  { id: 'qa-mlhhltcr', name: 'MAIN LINE HLTHCR', account: '', street: '1100 E Hector St Ste 105', city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', partial: true },
+  { id: 'qa-therapy', name: 'MLHC Therapy Providers', account: '', street: '1100 E Hector St Ste 105', city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', partial: true },
+  { id: 'qa-endo', name: 'Main Line Endocrinology', account: '', street: '1100 E Hector St Ste 105A', city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', partial: true },
+  { id: 'qa-lawrence', name: 'Lawrence Park OB GYN Associates', account: '', street: '1100 E Hector St Ste 105A', city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', partial: true }
+];
+
+const LOCATION_SCENARIOS = {
+  A: { entryDate: '2025-06-30', who: '[creator A]', input: { name: 'MLH Conshohocken', account: 'MLH Conshohocken', street: '1100 East Hector Street Suite 105A', city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', effFrom: '2025-12-31' } },
+  B: { entryDate: '2026-09-07', who: '[creator B]', input: { name: 'MLH Conshohocken', account: '[individual-provider group]', street: '1100 E Hector St Ste 105', city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', effFrom: '2025-09-01' } },
+  C: { entryDate: '2026-10-21', who: 'PDM Specialist', input: { name: 'MLH Conshohocken', account: 'MLH Conshohocken', street: '1100 E. Hector St., #105A', city: 'Conshohocken', state: 'PA', zip: '19428-2608', npi: '[npi]', effFrom: '2026-10-21' } }
+};
+
+/* ═════════════════════════ MATCH ENGINE (mirrors proposed PRM_DuplicateMatchService) ═════════════════════════ */
+const collapse = s => String(s || '').replace(/\s+/g, ' ').trim();
+const digits = s => String(s || '').replace(/\D/g, '');
+const zip5 = s => digits(s).slice(0, 5);
+const ssidKey = s => collapse(s).toLowerCase().replace(/[.,]/g, '').replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ');
+const normName = s => collapse(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+const LEGAL_SUFFIX = /\b(llc|inc|pc|pllc|corp|co|ltd|lp|llp|pa)\b/g;
+const nameCore = s => normName(s).replace(LEGAL_SUFFIX, '').replace(/\s+/g, ' ').trim();
+
+const STREET_ABBR = { street: 'st', avenue: 'ave', road: 'rd', drive: 'dr', boulevard: 'blvd', lane: 'ln', court: 'ct',
+  place: 'pl', highway: 'hwy', parkway: 'pkwy', east: 'e', west: 'w', north: 'n', south: 's',
+  suite: 'ste', unit: 'ste', apt: 'ste', apartment: 'ste', room: 'ste', rm: 'ste' };
+
+function parseStreet(raw) {
+  const tokens = String(raw || '').toLowerCase().replace(/#\s*/g, ' ste ').replace(/[.,]/g, ' ')
+    .split(/\s+/).filter(Boolean).map(t => STREET_ABBR[t] || t);
+  const i = tokens.indexOf('ste');
+  return {
+    street: (i >= 0 ? tokens.slice(0, i) : tokens).join(' '),
+    suite: i >= 0 && tokens[i + 1] ? tokens[i + 1].toUpperCase() : ''
+  };
+}
+
+function dice(a, b) {
+  a = a.replace(/\s/g, ''); b = b.replace(/\s/g, '');
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return 0;
+  const grams = new Map();
+  for (let i = 0; i < a.length - 1; i++) { const g = a.substr(i, 2); grams.set(g, (grams.get(g) || 0) + 1); }
+  let hits = 0;
+  for (let i = 0; i < b.length - 1; i++) { const g = b.substr(i, 2); const c = grams.get(g) || 0; if (c > 0) { grams.set(g, c - 1); hits++; } }
+  return (2 * hits) / (a.length + b.length - 2);
+}
+
+function compareNames(a, b) {
+  const na = normName(a), nb = normName(b);
+  if (na && na === nb) return { kind: 'exact' };
+  const ca = nameCore(a), cb = nameCore(b);
+  if (ca && ca === cb) return { kind: 'suffix' };
+  const d = dice(ca, cb);
+  return d >= 0.85 ? { kind: 'similar', pct: Math.round(d * 100) } : { kind: 'none' };
+}
+
+const WEIGHTS = {
+  account: [
+    ['Same normalized Source System ID', 100, 'Authoritative key. Confirmed on its own.'],
+    ['Same Tax ID', 30, 'From the active EIN Identifier (Identifier.PRM_Type__c = EIN), the source PRM_ExistingAccountService already uses. HealthCloudGA__TaxId__c is null in QA.'],
+    ['Different Tax ID (both present)', -40, 'Negative signal'],
+    ['Same legal name (normalized)', 30, ''],
+    ['Same name ignoring legal suffix', 20, 'Similarity only'],
+    ['Similar name (≥85% bigram match)', 15, 'Similarity only'],
+    ['Same NPI', 10, 'Supporting only'],
+    ['Same ZIP', 5, 'Supporting only. Used only when the host passes a ZIP; none of the five host group steps has one.']
+  ],
+  location: [
+    ['Same standardized street + ZIP', 40, ''],
+    ['Same street, different ZIP', 15, ''],
+    ['Same suite (or neither has one)', 20, ''],
+    ['Suite differs (e.g. 105 vs 105A)', -15, 'Negative signal. Never discarded.'],
+    ['Same practice name (normalized)', 25, ''],
+    ['Similar practice name', 15, ''],
+    ['Different practice name at the same street', -10, 'Negative signal'],
+    ['Same parent Account', 15, ''],
+    ['Same NPI', 5, 'Supporting only (616 QA locations share [npi])']
+  ]
+};
+
+function scoreAccount(input, c) {
+  const signals = [];
+  const add = (pts, label, detail) => signals.push({ pts, label, detail });
+  const enteredSsid = input.taxId && collapse(input.name) ? `${input.taxId}-${input.name}` : '';
+  const ssidEqual = !!enteredSsid && !!c.ssid && ssidKey(enteredSsid) === ssidKey(c.ssid);
+  if (ssidEqual) add(100, 'Same Source System ID', enteredSsid !== c.ssid ? 'differs only by spacing, case or punctuation' : 'identical');
+
+  const tIn = digits(input.taxId), tC = digits(c.taxId);
+  const sameTax = tIn && tC && tIn === tC;
+  if (tIn && tC) add(sameTax ? 30 : -40, sameTax ? 'Same Tax ID' : 'Different Tax ID');
+
+  const nm = compareNames(input.name, c.name);
+  if (nm.kind === 'exact') add(30, 'Same legal name');
+  else if (nm.kind === 'suffix') add(20, 'Same name ignoring legal suffix');
+  else if (nm.kind === 'similar') add(15, `Similar name (${nm.pct}%)`);
+
+  if (digits(input.npi) && digits(input.npi) === digits(c.npi)) add(10, 'Same NPI', 'supporting only');
+  if (zip5(input.zip) && zip5(input.zip) === zip5(c.zip)) add(5, 'Same ZIP');
+
+  const score = signals.reduce((t, s) => t + s.pts, 0);
+  let cls = null;
+  if (ssidEqual) cls = 'confirmed';
+  else if (sameTax && nm.kind !== 'none') cls = 'probable';
+  else if (sameTax) cls = 'related';
+  else if (score >= 60) cls = 'probable';
+  else if (nm.kind !== 'none' || score >= 25) cls = 'insufficient';
+  return { score, signals, cls, enteredSsid };
+}
+
+function scoreLocation(input, c) {
+  const signals = [];
+  const add = (pts, label, detail) => signals.push({ pts, label, detail });
+  const a = parseStreet(input.street), b = parseStreet(c.street);
+  const streetEqual = !!a.street && a.street === b.street;
+  const zipEqual = !!zip5(input.zip) && zip5(input.zip) === zip5(c.zip);
+  if (streetEqual && zipEqual) add(40, 'Same street + ZIP');
+  else if (streetEqual) add(15, 'Same street, different ZIP');
+
+  let suiteDiffers = false;
+  if (streetEqual) {
+    if (a.suite === b.suite) add(20, a.suite ? `Same suite (${a.suite})` : 'No suite on either');
+    else if (a.suite && b.suite) { add(-15, `Suite differs: ${a.suite} vs ${b.suite}`); suiteDiffers = true; }
+    else { add(0, 'Suite on only one record'); suiteDiffers = true; }
+  }
+
+  const nm = compareNames(input.name, c.name);
+  if (nm.kind === 'exact') add(25, 'Same practice name');
+  else if (nm.kind === 'suffix' || nm.kind === 'similar') add(15, 'Similar practice name');
+  else if (streetEqual) add(-10, 'Different practice name');
+
+  let sameAccount = false, accountDiffers = false;
+  if (normName(input.account) && normName(c.account)) {
+    sameAccount = normName(input.account) === normName(c.account);
+    if (sameAccount) add(15, 'Same parent Account'); else { add(0, 'Different parent Account'); accountDiffers = true; }
+  }
+  if (digits(input.npi) && digits(input.npi) === digits(c.npi)) add(5, 'Same NPI', 'supporting only');
+
+  const ended = !!c.effTo && !!input.effFrom && c.effTo <= input.effFrom;
+  const score = signals.reduce((t, s) => t + s.pts, 0);
+  let cls = null;
+  if (streetEqual && zipEqual && nm.kind !== 'none') {
+    if (ended) cls = 'historical';
+    else if (!suiteDiffers && nm.kind === 'exact' && sameAccount) cls = 'confirmed';
+    else cls = 'probable';
+  } else if (streetEqual && zipEqual) cls = 'related';
+  else if (score >= 35) cls = 'insufficient';
+  return { score, signals, cls, suiteDiffers, accountDiffers, ended, entered: a, existing: b };
+}
+
+const CLASS_ORDER = { confirmed: 0, probable: 1, historical: 2, insufficient: 3, related: 4 };
+const CLASS_LABEL = { confirmed: 'Confirmed duplicate', probable: 'Probable duplicate', historical: 'Historical predecessor', related: 'Related (different entity)', insufficient: 'Insufficient evidence' };
+const rank = list => list.filter(r => r.cls).sort((x, y) => CLASS_ORDER[x.cls] - CLASS_ORDER[y.cls] || y.score - x.score);
+
+/* ═════════════════════════ UI HELPERS ═════════════════════════ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const WS_ANOMALY = /^\s+|\s+$|\s{2,}|\s+(?=-)|(?<=-)\s+/g;
+const hasWhitespaceAnomaly = s => String(s ?? '').match(WS_ANOMALY) !== null;
+function visibleSpaces(s) {
+  const str = String(s ?? '');
+  let html = '', last = 0;
+  for (const m of str.matchAll(WS_ANOMALY)) {
+    html += esc(str.slice(last, m.index)) + `<span class="sp" title="extra space">${'·'.repeat(m[0].length)}</span>`;
+    last = m.index + m[0].length;
+  }
+  return html + esc(str.slice(last));
+}
+const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+const badge = cls => `<span class="badge b-${cls}">${CLASS_LABEL[cls]}</span>`;
+const signalList = (sigs, showPts = true) => `<ul class="signals">${sigs.map(s =>
+  `<li class="${s.pts > 0 ? 'pos' : s.pts < 0 ? 'neg' : 'zero'}">${showPts ? `<b>${s.pts > 0 ? '+' : ''}${s.pts}</b> ` : ''}${esc(s.label)}${s.detail ? ` <span class="hint">(${esc(s.detail)})</span>` : ''}</li>`).join('')}</ul>`;
+
+const state = { decisions: {}, log: [], steward: false };
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $('toast'); t.innerHTML = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast', 6000);
+}
+function logDecision(entity, candidateId, cls, action, reason) {
+  state.log.unshift({ at: new Date().toLocaleTimeString(), entity, candidateId, cls, action, reason: reason || '' });
+  renderLog();
+}
+
+/* ═════════════════════════ TAB 1: GROUP ═════════════════════════ */
+/* Host OmniScripts, grounded in element definitions: PAR v118 retrieved from QA; the others are the latest active version in the repo. */
+const HOSTS = {
+  par: {
+    label: 'PAR · PRM_PractitionerParticipationForm (v118, active in QA)', sourceflow: 'PAR',
+    step: 'PractionerGroup', stepLabel: 'Group', block: 'GroupInformation', blockLabel: 'Group Information', repeat: 4,
+    npi: ['GroupNPI', 'Group NPI'], tax: ['GroupTaxId', 'Group Tax ID'], name: ['GroupTypeAhead', 'Group Name'],
+    selLwc: 'prmTextElementOverrideForGroupSelection', taAction: 'IP PRM_IPExtractGroupNameBasedOnTINNPI', dupVal: true,
+    chart: ['Practitioner', 'Group', 'Documentation', 'Provider Information', 'Languages Spoken Fluently', 'Personal Pronouns', 'Affirming Care Categories', 'Contact Information'],
+    pre: [],
+    rest: [['Primary Group Specialty', 1], ['Additional Specialties', 0], ['Practice Type', 1, 'radio'], ["Are the group's locations telehealth only, in-person only or hybrid?", 1, 'radio'], ['Authorized signer for group contact', 0]]
+  },
+  addGroups: {
+    label: 'Add Additional Groups · PRM_AddAdditionalGroups (repo v7)', sourceflow: 'Add Additional Groups',
+    step: 'PractionerGroup', stepLabel: 'Group', block: 'GroupInformation', blockLabel: 'Group Information', repeat: 4,
+    npi: ['GroupNPI', 'Group NPI'], tax: ['GroupTaxId', 'Group Tax ID'], name: ['GroupTypeAhead', 'Group Name'],
+    selLwc: 'prmTextElementOverrideForGroupSelection', taAction: '', dupVal: true, chart: null, pre: [],
+    rest: [['Primary Group Specialty', 1], ['Additional Specialties', 0], ['Practice Type', 1, 'radio'], ["Are the group's locations telehealth only, in-person only or hybrid?", 1, 'radio'], ['Authorized signer for group contact', 0]]
+  },
+  offCycle: {
+    label: 'Off-Cycle Credentialing · PRM_OffCycleCredentialing (repo v63)', sourceflow: 'Off-Cycle Credentialing',
+    step: 'PractitionerGroup', stepLabel: 'New Region/New State', block: 'GroupInformation', blockLabel: 'Group Information', repeat: 0,
+    npi: ['GroupNPI', 'Group NPI'], tax: ['GroupTaxId', 'Group Tax ID'], name: ['GroupTypeAhead', 'Group Name'],
+    selLwc: 'prmGroupSelectionOffCycle', taAction: '', chart: null, pre: [['New Group?', 1, 'radio']],
+    rest: [['Primary Group Specialty', 1], ['Additional Specialties', 0], ["Behavioral Health Providers: Are the group's locations…", 1, 'radio'], ['Practice Type', 1, 'radio'], ['Authorized Signer For Group Contact', 0]]
+  },
+  delegated: {
+    label: 'Delegated Practitioner Creation · PRM_PractitionerCreation (repo v27)', sourceflow: 'Practitioner Creation',
+    step: 'PractionerGroup', stepLabel: 'Group', block: 'GroupInformation', blockLabel: 'Group Information', repeat: 0,
+    npi: ['GroupNPI', 'Practice Location NPI'], tax: ['GroupTaxId', 'Tax ID'], name: ['GroupTypeAhead', 'Account Name'],
+    selLwc: 'prmTextElementOverrideForDelegatedCred', taAction: '', chart: null, pre: [],
+    rest: [['Primary Group Specialty', 1], ['Additional Specialties', 0]]
+  },
+  ancillary: {
+    label: 'Ancillary · PRM_AncillaryProviderForm (repo v44)', sourceflow: 'Ancillary',
+    step: 'Provider', stepLabel: 'Provider Information', block: '', blockLabel: '', repeat: 0,
+    npi: ['npi', 'NPI'], tax: ['taxId', 'Tax ID'], name: ['GroupTypeAhead', 'Provider Name'],
+    selLwc: 'prmGroupSelectionAncillaryProvider', taAction: 'DataRaptor PRMDRExtractGroupNameBasedOnTINNPI', chart: null,
+    pre: [['Form Type', 1], ['FHNatic Case Number', 0], ['Corporate Receipt Date', 1]],
+    rest: [['Provider DBA Name', 0], ['Taxonomy Relevant to Provider Type(s)', 1], ['Vendor Type', 1]]
+  }
+};
+const cfg = { host: 'par', block: true, review: true, score: false };
+const panelState = { attempted: false };
+const host = () => HOSTS[cfg.host];
+const usedGroupId = () => (Object.entries(state.decisions).find(([k, v]) => k.startsWith('acct:') && v.action === 'Used existing') || [])[0]?.slice(5) || null;
+
+function groupInput() {
+  return { taxId: $('gTax').value, name: $('gName').value, npi: $('gNpi').value, zip: '' };
+}
+
+function mutedField([label, required, kind]) {
+  const star = required ? '<abbr title="required">*</abbr>' : '';
+  const control = kind === 'radio'
+    ? '<div class="os-radio"><span>○ Option</span><span>○ Option</span></div>'
+    : '<input disabled>';
+  return `<div class="os-el"><label>${star}${esc(label)}</label>${control}</div>`;
+}
+
+function customAttributes() {
+  const h = host();
+  return [
+    ['objecttype', 'Account'],
+    ['stepname', h.step],
+    ['blockname', h.block || '(blank: fields sit directly on the step)'],
+    ['taxidfield', h.tax[0]],
+    ['npifield', h.npi[0]],
+    ['namefield', `${h.name[0]}-Block:${h.name[0]}`],
+    ['selectedidfield', `${h.name[0]}-Block:ExistingGroupId`],
+    ['outputnode', 'SimilarGroups'],
+    ['sourceflow', h.sourceflow],
+    ['maxresults', '5'],
+    ['blockonconfirmed', String(cfg.block)],
+    ['requirereviewonprobable', String(cfg.review)],
+    ['showscore', String(cfg.score)]
+  ];
+}
+
+function renderHost() {
+  const h = host();
+  $('osStepTitle').textContent = h.stepLabel;
+  $('lblNpi').textContent = h.npi[1];
+  $('lblTax').textContent = h.tax[1];
+  $('lblName').textContent = h.name[1];
+  $('gSelTag').textContent = `${h.selLwc} (existing)`;
+  const blk = $('osBlock');
+  blk.classList.toggle('flat', !h.block);
+  $('osBlockTitle').textContent = h.blockLabel;
+  $('osBlockTag').textContent = h.block ? `Block ${h.block}${h.repeat ? ` · repeat, limit ${h.repeat}` : ''} (existing)` : '';
+  $('osRepeatIcons').style.display = h.repeat ? '' : 'none';
+  $('osPre').innerHTML = h.pre.map(mutedField).join('');
+  $('osRest').innerHTML = h.rest.map(mutedField).join('') + '<div class="hint">Remaining elements unchanged.</div>';
+  $('gDupValSlot').style.display = h.dupVal ? '' : 'none';
+  $('osFrame').classList.toggle('no-chart', !h.chart);
+  $('osChart').innerHTML = (h.chart || []).map((s, i) => `<li class="${i < 1 ? 'done' : i === 1 ? 'current' : ''}">${esc(s)}</li>`).join('');
+  $('hostNote').innerHTML = `Element <code>SimilarGroupsPanel</code>, placed inside <code>${esc(h.block || h.step)}</code> directly after <code>${esc(h.name[0])}</code>.` +
+    (h.repeat ? ' The block repeats, so one panel renders per group.' : '') +
+    '<br>Lightning Web Component Name: <b>prmSimilarRecordsPanel</b>. Custom Lightning Web Component Properties:';
+  $('cfgTable').innerHTML = customAttributes().map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
+  renderGroup();
+}
+
+function panelValidity(results) {
+  if (usedGroupId()) return { valid: true, message: '' };
+  const open = cls => results.filter(r => r.cls === cls && !isResolved('acct', r.c.id));
+  if (cfg.block && open('confirmed').length) {
+    return { valid: false, message: 'Select the existing group to continue. Only a data steward can override a confirmed duplicate.' };
+  }
+  if (cfg.review && open('probable').length) {
+    return { valid: false, message: `Review ${open('probable').length} probable match(es): use the existing group, or record why it is not a duplicate.` };
+  }
+  return { valid: true, message: '' };
+}
+
+function renderGroup() {
+  const input = groupInput();
+  const results = rank(ACCOUNTS.filter(a => a.created < DUP_ACCOUNT.created).map(c => ({ c, ...scoreAccount(input, c) }))).slice(0, 5);
+  const raw = input.taxId && input.name ? `${input.taxId}-${input.name}` : '';
+  $('gKeyBox').innerHTML = raw
+    ? `<div>Source System ID: <b>${visibleSpaces(raw)}</b></div><div class="hint">Normalized key: ${esc(ssidKey(raw))}</div>
+       ${hasWhitespaceAnomaly(raw) ? '<div class="hint" style="color:#ba0517">Contains extra whitespace (highlighted). Today this would be saved exactly as typed.</div>' : ''}`
+    : '<span class="hint">Enter a Tax ID and group name</span>';
+
+  const usedId = usedGroupId();
+  $('gSelBody').innerHTML = usedId
+    ? '<button class="btn brand sm" data-act="changeGroup">Change Group</button> <span class="hint">The existing LWC now opens its Group Selection modal for this group\'s practice locations.</span>'
+    : '<span class="hint">Renders nothing until an existing group is chosen; then shows <b>Change Group</b> and opens its Group Selection modal for locations.</span>';
+
+  const exactName = host().dupVal && !usedId && ACCOUNTS.some(a => digits(a.taxId) === digits(input.taxId) && input.name && input.name.toLowerCase() === a.name.toLowerCase());
+  $('gDupVal').innerHTML = exactName
+    ? '<div class="os-validation" style="margin:0">An existing Vendor Account with the same Tax ID exists, please select from the drop-down.</div>'
+    : '<span class="hint">Hidden: shows only when <code>PRM_ExistingAccountService</code> finds an Account with this Tax ID and exactly this name.</span>';
+
+  renderPanel(results, input, usedId);
+}
+
+function renderPanel(results, input, usedId) {
+  const v = panelValidity(results);
+  const count = results.length ? `${results.length} found for the ${esc(host().tax[1])}, ${esc(host().npi[1])} and name above` : '';
+  let html = `<div class="srp-hd"><h3>Similar groups</h3><span class="hint">${count}</span><span class="tag t-apex t-new" style="margin-left:auto">PRM_DuplicateMatchService.findSimilar</span></div>`;
+  if (!collapse(input.taxId) && !collapse(input.name)) {
+    html += '<div class="hint">Enter a Tax ID and name to check for existing groups.</div>';
+  } else if (!results.length) {
+    html += '<div class="hint">No similar groups found. Continue to create a new group.</div>';
+  } else {
+    const used = results.find(r => r.c.id === usedId);
+    const open = cls => results.filter(r => r.cls === cls && !isResolved('acct', r.c.id));
+    if (used) html += `<div class="banner ok"><div><strong>Using existing group ${esc(used.c.name)}</strong>No new group will be created for this entry.</div></div>`;
+    else if (open('confirmed').length) html += '<div class="banner err"><div><strong>This group already exists</strong>Use the existing group below. A new group cannot be created with the same Source System ID.</div></div>';
+    else if (open('probable').length) html += '<div class="banner warn"><div><strong>This may be an existing group</strong>Use it, or record why it is a different entity.</div></div>';
+    html += results.map(groupCard).join('');
+  }
+  html += `<div class="srp-err" role="alert">${esc(v.message)}</div>`;
+  const panel = $('gPanel');
+  panel.innerHTML = html;
+  panel.classList.toggle('has-error', panelState.attempted && !v.valid);
+}
+
+function groupCard(r) {
+  const c = r.c, key = 'acct:' + c.id, decided = state.decisions[key];
+  const actions = [];
+  if (decided) {
+    actions.push(`<span class="badge b-resolved">${esc(decided.action)}</span>`);
+    actions.push(`<button class="btn sm" data-act="undo" data-key="${key}">Undo</button>`);
+  } else {
+    actions.push(`<button class="btn sm brand" data-act="useGroup" data-id="${c.id}">Use this group</button>`);
+    actions.push(`<button class="btn sm" data-act="cmpGroup" data-id="${c.id}">Compare</button>`);
+    if (r.cls === 'probable') actions.push(`<button class="btn sm" data-act="notDup" data-entity="acct" data-id="${c.id}" data-cls="probable">Not a duplicate…</button>`);
+    if (r.cls === 'confirmed' && state.steward) actions.push(`<button class="btn sm destructive" data-act="notDup" data-entity="acct" data-id="${c.id}" data-cls="confirmed">Steward override…</button>`);
+  }
+  return `<div class="cand c-${r.cls}">
+    <div class="top">${badge(r.cls)}<a class="name" href="#" data-act="cmpGroup" data-id="${c.id}">${esc(c.name)}</a>${cfg.score ? `<span class="score">Score ${r.score}</span>` : ''}</div>
+    <div class="meta"><span>Vendor # ${esc(c.vendor)}</span><span>Tax ID ${esc(c.taxId)}</span><span>NPI ${esc(c.npi)}</span><span>${esc(c.participating)}</span><span>Since ${fmtDate(c.effFrom)}</span><span>Created by ${esc(c.createdBy)}</span></div>
+    <div class="meta">Source System ID <code>${visibleSpaces(c.ssid)}</code></div>
+    <p class="srp-why">Why it matched</p>
+    ${signalList(r.signals, cfg.score)}
+    <div class="actions">${actions.join('')}</div>
+  </div>`;
+}
+
+function renderTypeAhead(open) {
+  const list = $('gTaList'), input = groupInput();
+  const hits = ACCOUNTS.filter(a => (digits(input.taxId) && digits(a.taxId) === digits(input.taxId)) || (digits(input.npi) && digits(a.npi) === digits(input.npi)));
+  const source = host().taAction || 'the existing type-ahead action';
+  list.innerHTML = (hits.length
+    ? hits.map(a => `<button type="button" role="option" data-act="useGroup" data-id="${a.id}">${esc(a.name)} <span class="hint">· Vendor # ${esc(a.vendor)}</span></button>`).join('')
+    : '<span class="hint">No existing groups for this Tax ID / NPI</span>') +
+    `<span class="hint">Results from ${esc(source)} (existing). Free text is still accepted.</span>`;
+  list.classList.toggle('open', open);
+  $('gName').setAttribute('aria-expanded', String(open));
+}
+
+function nextStep() {
+  const input = groupInput();
+  const results = rank(ACCOUNTS.filter(a => a.created < DUP_ACCOUNT.created).map(c => ({ c, ...scoreAccount(input, c) }))).slice(0, 5);
+  const v = panelValidity(results);
+  panelState.attempted = true;
+  renderGroup();
+  if (!v.valid) {
+    toast('OmniScript stays on this step: <code>prmSimilarRecordsPanel.checkValidity()</code> returned false.', true);
+    $('gPanelSlot').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    const usedId = usedGroupId();
+    toast(usedId
+      ? `<code>checkValidity()</code> returned true. The OmniScript continues with existing group <code>${esc(usedId)}</code>.`
+      : '<code>checkValidity()</code> returned true. The OmniScript continues; the server re-checks for duplicates before the group is saved.');
+  }
+}
+
+/* ═════════════════════════ TAB 2: LOCATION ═════════════════════════ */
+function loadScenario(code) {
+  const s = LOCATION_SCENARIOS[code];
+  $('lName').value = s.input.name; $('lAcct').value = s.input.account; $('lStreet').value = s.input.street;
+  $('lCity').value = s.input.city; $('lState').value = s.input.state; $('lZip').value = s.input.zip;
+  $('lNpi').value = s.input.npi; $('lEff').value = s.input.effFrom;
+  $('lScenarioHint').textContent = `Candidate pool = records that existed on ${fmtDate(s.entryDate)} · entered by ${s.who}`;
+  Object.keys(state.decisions).filter(k => k.startsWith('loc:')).forEach(k => delete state.decisions[k]);
+  renderLocation();
+}
+
+function locationInput() {
+  return { name: $('lName').value, account: $('lAcct').value, street: $('lStreet').value, city: $('lCity').value,
+    state: $('lState').value, zip: $('lZip').value, npi: $('lNpi').value, effFrom: $('lEff').value };
+}
+
+function renderLocation() {
+  const input = locationInput();
+  const entryDate = LOCATION_SCENARIOS[$('lScenario').value].entryDate;
+  const p = parseStreet(input.street);
+  $('lStd').textContent = `${p.street.toUpperCase()}${p.suite ? ' STE ' + p.suite : ''}, ${collapse(input.city).toUpperCase()} ${collapse(input.state).toUpperCase()} ${zip5(input.zip)}`;
+
+  const pool = LOCATIONS.filter(l => l.partial || l.created < entryDate);
+  const all = rank(pool.map(c => ({ c, ...scoreLocation(input, c) })));
+  const primary = all.filter(r => r.cls !== 'related').slice(0, 5);
+  const related = all.filter(r => r.cls === 'related');
+
+  const panel = $('lPanel');
+  if (!primary.length && !related.length) {
+    panel.innerHTML = '<div class="empty">No similar practice locations found.</div>';
+  } else {
+    let html = '';
+    if (primary.some(r => r.cls === 'confirmed' && !isResolved('loc', r.c.id)))
+      html += `<div class="banner err"><div><strong>This practice location already exists and is active</strong>Associate the practitioner with the existing location instead of creating a new one.</div></div>`;
+    else if (primary.some(r => r.cls === 'probable' && !isResolved('loc', r.c.id)))
+      html += `<div class="banner warn"><div><strong>Possible match needs your review</strong>Confirm whether this is the same place before continuing.</div></div>`;
+    html += primary.map(r => locationCard(r)).join('');
+    if (related.length)
+      html += `<details class="related"><summary>${related.length} other practice(s) at this address. Different entities, shown for information.</summary>${related.map(r => locationCard(r)).join('')}</details>`;
+    panel.innerHTML = html;
+  }
+  gateLocation(primary);
+}
+
+function locationCard(r) {
+  const c = r.c, key = 'loc:' + c.id, decided = state.decisions[key];
+  const active = !c.effTo || c.effTo > LOCATION_SCENARIOS[$('lScenario').value].entryDate;
+  const meta = c.partial
+    ? `<span>${esc(c.street)}, ${esc(c.city)} ${esc(c.state)} ${esc(c.zip)}</span><span>NPI ${esc(c.npi)}</span><span class="hint">QA name and address only</span>`
+    : `<span>${esc(c.street)}, ${esc(c.city)} ${esc(c.state)} ${esc(c.zip)}</span><span>Account ${esc(c.account)}</span><span>PL# ${esc(c.plNumber)}</span><span>NPI ${esc(c.npi)}</span>
+       <span>${fmtDate(c.effFrom)} → ${c.effTo ? fmtDate(c.effTo) : 'open'}</span><span>${active ? 'Active' : 'Ended'}</span><span>${c.activePractitioners} active practitioners</span>`;
+
+  let note = '';
+  if (r.suiteDiffers && (r.cls === 'probable' || r.cls === 'historical'))
+    note = `<div class="note">This location matches an existing practice except for <b>Suite ${esc(r.entered.suite || '(none)')}</b> versus <b>Suite ${esc(r.existing.suite || '(none)')}</b>.
+      Confirm whether this is a separate physical location, an address correction, or an existing record that should be updated.</div>`;
+  else if (r.cls === 'historical')
+    note = `<div class="note" style="background:var(--hist-bg)">This location ended ${fmtDate(c.effTo)}, on or before your Effective From date (${fmtDate($('lEff').value)}). It may be the predecessor of the location you are entering.</div>`;
+
+  const actions = [];
+  if (decided) {
+    actions.push(`<span class="badge b-resolved">${esc(decided.action)}</span>`, `<button class="btn sm" data-act="undo" data-key="${key}">Undo</button>`);
+  } else if (r.cls === 'confirmed') {
+    actions.push(`<button class="btn sm brand" data-act="locAction" data-id="${c.id}" data-action="Associated with existing">Associate with existing</button>`,
+      `<button class="btn sm" data-act="cmpLoc" data-id="${c.id}">Compare</button>`);
+    if (state.steward) actions.push(`<button class="btn sm destructive" data-act="notDup" data-entity="loc" data-id="${c.id}" data-cls="confirmed">Steward override…</button>`);
+  } else if (r.cls === 'probable') {
+    actions.push(`<button class="btn sm brand" data-act="locAction" data-id="${c.id}" data-action="Associated with existing">Associate with existing</button>`,
+      `<button class="btn sm" data-act="locAction" data-id="${c.id}" data-action="Correct existing address">Correct existing address</button>`,
+      `<button class="btn sm" data-act="cmpLoc" data-id="${c.id}">Compare</button>`,
+      `<button class="btn sm" data-act="notDup" data-entity="loc" data-id="${c.id}" data-cls="probable">Separate location…</button>`);
+  } else if (r.cls === 'historical') {
+    actions.push(`<button class="btn sm brand" data-act="locAction" data-id="${c.id}" data-action="Create successor">Create successor</button>`,
+      `<button class="btn sm" data-act="locAction" data-id="${c.id}" data-action="Reactivate existing">Reactivate existing</button>`,
+      `<button class="btn sm" data-act="cmpLoc" data-id="${c.id}">Compare</button>`);
+  } else if (!c.partial) {
+    actions.push(`<button class="btn sm" data-act="cmpLoc" data-id="${c.id}">Compare</button>`);
+  }
+
+  return `<div class="cand c-${r.cls}">
+    <div class="top">${badge(r.cls)}<span class="name">${esc(c.name)}</span><span class="score">Score ${r.score}</span></div>
+    <div class="meta">${meta}</div>
+    ${note}${signalList(r.signals)}
+    <div class="actions">${actions.join('')}</div>
+  </div>`;
+}
+
+function gateLocation(primary) {
+  const blocking = primary.filter(r => r.cls === 'confirmed' && !isResolved('loc', r.c.id));
+  const pending = primary.filter(r => r.cls === 'probable' && !isResolved('loc', r.c.id));
+  const consumed = Object.entries(state.decisions).find(([k, v]) => k.startsWith('loc:') && v.consumes);
+  const btn = $('lCreate'), msg = $('lGateMsg');
+  if (consumed) { btn.disabled = true; msg.textContent = `Resolved by "${consumed[1].action}". No new location will be created.`; }
+  else if (blocking.length) { btn.disabled = true; msg.textContent = 'Blocked: an active identical location exists.'; }
+  else if (pending.length) { btn.disabled = true; msg.textContent = `Review ${pending.length} probable match(es) first.`; }
+  else { btn.disabled = false; btn.textContent = Object.values(state.decisions).some(d => d.action === 'Create successor') ? 'Create successor location' : 'Create practice location'; msg.textContent = primary.length ? 'Matches reviewed.' : ''; }
+}
+
+const isResolved = (entity, id) => !!state.decisions[`${entity}:${id}`];
+
+/* ═════════════════════════ COMPARE MODAL ═════════════════════════ */
+function openModal(id) {
+  const m = $(id); m.classList.add('open');
+  const first = m.querySelector('select, textarea, button:not([data-close]), button');
+  if (first) first.focus();
+}
+function closeModals() { document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); }
+
+function compareRows(rows) {
+  return `<table class="t"><thead><tr><th>Field</th><th>You entered</th><th>Existing record</th></tr></thead><tbody>${
+    rows.map(([label, a, b, cmpA, cmpB]) => {
+      const same = (cmpA ?? a) === (cmpB ?? b);
+      return `<tr><td>${esc(label)}</td><td class="${same ? 'same' : 'diff'}">${a}</td><td class="${same ? 'same' : 'diff'}">${b}</td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function openGroupCompare(id) {
+  const c = ACCOUNTS.find(a => a.id === id), input = groupInput();
+  const raw = input.taxId && input.name ? `${input.taxId}-${input.name}` : '';
+  $('cmpTitle').textContent = `Compare group: ${c.name}`;
+  $('cmpBody').innerHTML = compareRows([
+    ['Group name', visibleSpaces(input.name), visibleSpaces(c.name), normName(input.name), normName(c.name)],
+    ['Source System ID (raw)', `<code>${visibleSpaces(raw)}</code>`, `<code>${visibleSpaces(c.ssid)}</code>`, raw, c.ssid],
+    ['Source System ID (normalized)', `<code>${esc(ssidKey(raw))}</code>`, `<code>${esc(ssidKey(c.ssid))}</code>`, ssidKey(raw), ssidKey(c.ssid)],
+    ['Tax ID', esc(input.taxId), esc(c.taxId) + ' <span class="hint">(EIN Identifier)</span>', digits(input.taxId), digits(c.taxId)],
+    ['NPI', esc(input.npi), esc(c.npi), digits(input.npi), digits(c.npi)],
+    ['Type', 'Medical Service Vendor', esc(c.type)],
+    ['Status', 'New (pending)', `${esc(c.participating)}, since ${fmtDate(c.effFrom)}`, 'x', 'y'],
+    ['Vendor number', '<span class="hint">assigned on create</span>', esc(c.vendor), 'x', 'y'],
+    ['Program participation', '—', esc(c.program), 'x', 'y'],
+    ['Account relationships', '—', String(c.relationships), 'x', 'y'],
+    ['Created', '—', `${fmtDate(c.created)} by ${esc(c.createdBy)}`, 'x', 'y'],
+    ['Record Id', '—', `<code>${esc(c.id)}</code>`, 'x', 'y']
+  ]);
+  $('cmpFt').innerHTML = `<button class="btn" data-close>Close</button><button class="btn brand" data-act="useGroup" data-id="${c.id}">Use this group</button>`;
+  openModal('cmpModal');
+}
+
+function openLocationCompare(id) {
+  const c = LOCATIONS.find(l => l.id === id), input = locationInput();
+  const a = parseStreet(input.street), b = parseStreet(c.street);
+  $('cmpTitle').textContent = `Compare practice location: ${collapse(c.name)}`;
+  $('cmpBody').innerHTML = compareRows([
+    ['Practice name', visibleSpaces(input.name), visibleSpaces(c.name), normName(input.name), normName(c.name)],
+    ['Parent Account', esc(input.account), esc(c.account), normName(input.account), normName(c.account)],
+    ['Street (standardized)', esc(a.street.toUpperCase()), esc(b.street.toUpperCase())],
+    ['Suite', esc(a.suite || '(none)'), esc(b.suite || '(none)')],
+    ['City / State / ZIP', `${esc(input.city)} ${esc(input.state)} ${esc(zip5(input.zip))}`, `${esc(c.city)} ${esc(c.state)} ${esc(c.zip)}`,
+      `${normName(input.city)}${normName(input.state)}${zip5(input.zip)}`, `${normName(c.city)}${normName(c.state)}${c.zip}`],
+    ['NPI', esc(input.npi), esc(c.npi), digits(input.npi), digits(c.npi)],
+    ['Effective', `${fmtDate(input.effFrom)} → open`, `${fmtDate(c.effFrom)} → ${c.effTo ? fmtDate(c.effTo) : 'open'}`, 'x', 'y'],
+    ['Practice Location #', '<span class="hint">assigned on create</span>', esc(c.plNumber), 'x', 'y'],
+    ['Active practitioners', '—', String(c.activePractitioners), 'x', 'y'],
+    ['Created', '—', `${fmtDate(c.created)} by ${esc(c.createdBy)}`, 'x', 'y'],
+    ['Record Id', '—', `<code>${esc(c.id)}</code>`, 'x', 'y']
+  ]);
+  $('cmpFt').innerHTML = `<button class="btn" data-close>Close</button><button class="btn brand" data-act="locAction" data-id="${c.id}" data-action="Associated with existing">Associate with existing</button>`;
+  openModal('cmpModal');
+}
+
+/* ═════════════════════════ DECISION MODAL ═════════════════════════ */
+const REASONS = {
+  acct: ['Different legal entity under the same Tax ID', 'Existing record is in error and will be retired', 'Other'],
+  loc: ['Separate physical suite confirmed with the practice', 'Different practice sharing the suite', 'Existing record belongs to another group by contract', 'Other'],
+  steward: ['Data steward: approved exception', 'Data steward: duplicate will be merged after creation', 'Other']
+};
+let pendingDecision = null;
+
+function openDecision(entity, id, cls) {
+  pendingDecision = { entity, id, cls };
+  const set = cls === 'confirmed' ? REASONS.steward : REASONS[entity];
+  $('ovrReason').innerHTML = '<option value="">Select a reason…</option>' + set.map(r => `<option>${esc(r)}</option>`).join('');
+  $('ovrComment').value = '';
+  $('ovrTitle').textContent = cls === 'confirmed' ? 'Data steward override' : (entity === 'loc' ? 'Confirm this is a separate location' : 'Confirm this is not a duplicate');
+  $('ovrIntro').innerHTML = cls === 'confirmed'
+    ? '<div><strong>You are overriding a confirmed duplicate.</strong>This requires the data-steward permission and is reported for review.</div>'
+    : '<div><strong>A new record will be created alongside the existing one.</strong>Your reason is recorded and this pair will not be flagged again unless the address or name changes.</div>';
+  openModal('ovrModal');
+}
+
+function saveDecision() {
+  const reason = $('ovrReason').value, comment = collapse($('ovrComment').value);
+  if (!reason) { toast('Select a reason.', true); return; }
+  if (reason === 'Other' && !comment) { toast('Add a comment for "Other".', true); return; }
+  const { entity, id, cls } = pendingDecision;
+  const action = cls === 'confirmed' ? 'Steward override' : (entity === 'loc' ? 'Marked separate location' : 'Marked not a duplicate');
+  state.decisions[`${entity}:${id}`] = { action, reason: reason + (comment ? ' — ' + comment : '') };
+  logDecision(entity === 'acct' ? 'Account' : 'Practice Location', id, cls, action, state.decisions[`${entity}:${id}`].reason);
+  closeModals();
+  entity === 'acct' ? renderGroup() : renderLocation();
+}
+
+/* ═════════════════════════ LOG / SPEC ═════════════════════════ */
+function renderLog() {
+  $('logBody').innerHTML = state.log.length
+    ? `<table class="t"><thead><tr><th>Time</th><th>Object</th><th>Candidate</th><th>Class</th><th>Action</th><th>Reason</th></tr></thead><tbody>${
+        state.log.map(l => `<tr><td>${esc(l.at)}</td><td>${esc(l.entity)}</td><td><code>${esc(l.candidateId)}</code></td><td>${badge(l.cls)}</td><td>${esc(l.action)}</td><td>${esc(l.reason)}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty">No decisions yet. Actions taken on tabs 1 and 2 appear here.</div>';
+}
+
+function renderSpec() {
+  const wt = (title, rows) => `<h3>${title}</h3><table class="t"><thead><tr><th>Signal</th><th>Points</th><th>Note</th></tr></thead><tbody>${
+    rows.map(([s, p, n]) => `<tr><td>${esc(s)}</td><td class="mono ${p < 0 ? 'fail' : ''}">${p > 0 ? '+' : ''}${p}</td><td class="hint">${esc(n)}</td></tr>`).join('')}</tbody></table>`;
+  $('weightsBody').innerHTML = wt('Group (Account)', WEIGHTS.account) + wt('Practice Location', WEIGHTS.location);
+  $('reuseBody').innerHTML = `<table class="t"><thead><tr><th>Host OmniScript</th><th>stepname / blockname</th><th>taxidfield · npifield · namefield</th><th>Repeat</th><th>Existing group-selection LWC it hands off to</th></tr></thead><tbody>${
+    Object.values(HOSTS).map(h => `<tr><td>${esc(h.label)}</td><td><code>${esc(h.step)}</code> / <code>${esc(h.block || '—')}</code></td>
+      <td><code>${esc(h.tax[0])}</code> · <code>${esc(h.npi[0])}</code> · <code>${esc(h.name[0])}-Block:${esc(h.name[0])}</code><div class="hint">Labels: ${esc(h.tax[1])} · ${esc(h.npi[1])} · ${esc(h.name[1])}</div></td>
+      <td>${h.repeat ? `Yes, limit ${h.repeat}` : 'No'}</td><td><code>${esc(h.selLwc)}</code></td></tr>`).join('')}</tbody></table>
+    <p class="hint">In all five, the panel goes directly after <code>GroupTypeAhead</code>, and <code>selectedidfield</code> is <code>GroupTypeAhead-Block:ExistingGroupId</code>, which every host already reads.
+      The four group-selection LWCs stay as they are; <code>groupSelectionUtil.js</code> is copied three times today, so the panel deliberately keeps its own logic out of them.
+      Pick a host in the Designer panel on tab 1 to see the step rendered with its labels.</p>`;
+
+  const acct = ACCOUNTS[0];
+  const loc = id => LOCATIONS.find(l => l.id === id);
+  const base = { name: 'MLH Conshohocken', account: '[individual-provider group]', street: '1100 E Hector St Ste 105', city: 'Conshohocken', state: 'PA', zip: '19428', npi: '[npi]', effFrom: '2025-09-01' };
+  const cases = [
+    ['QA: leading space in group name', 'Account', () => scoreAccount({ taxId: '[tax-id]', name: ' [individual-provider] LLC', npi: '[npi]' }, acct).cls, 'confirmed'],
+    ['Punctuation variant "[individual-provider], L.L.C."', 'Account', () => scoreAccount({ taxId: '[tax-id]', name: '[individual-provider], L.L.C.' }, acct).cls, 'confirmed'],
+    ['Same Tax ID, different name (synthetic)', 'Account', () => scoreAccount({ taxId: '[tax-id]', name: 'Conshohocken Family Medicine' }, acct).cls, 'related'],
+    ['Same name, different Tax ID (synthetic)', 'Account', () => scoreAccount({ taxId: '[tax-id]', name: '[individual-provider] LLC' }, acct).cls, 'insufficient'],
+    ['NPI only, unrelated name (synthetic)', 'Account', () => scoreAccount({ taxId: '', name: 'Acme Pediatrics', npi: '[npi]' }, acct).cls, null],
+    ['QA scenario C: re-entering active Ste 105A as "#105A"', 'Location', () => scoreLocation(LOCATION_SCENARIOS.C.input, loc('[sf-id]')).cls, 'confirmed'],
+    ['QA scenario B vs active Ste 105A (suite differs)', 'Location', () => scoreLocation(base, loc('[sf-id]')).cls, 'probable'],
+    ['QA scenario B vs Ste 105 ended 2025-09-01', 'Location', () => scoreLocation(base, loc('[sf-id]')).cls, 'historical'],
+    ['QA scenario B vs Lankenau Heart Group, same suite', 'Location', () => scoreLocation(base, loc('qa-lankenau')).cls, 'related'],
+    ['Same NPI, different street (synthetic)', 'Location', () => scoreLocation({ ...base, street: '1 Medical Center Blvd', npi: '[npi]' }, loc('qa-lankenau')).cls, null]
+  ];
+  let passed = 0;
+  const rows = cases.map(([name, obj, fn, expected]) => {
+    const actual = fn(); const ok = actual === expected; if (ok) passed++;
+    const show = v => v ? badge(v) : '<span class="hint">not shown</span>';
+    return `<tr><td>${esc(name)}</td><td>${obj}</td><td>${show(expected)}</td><td>${show(actual)}</td><td class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</td></tr>`;
+  }).join('');
+  $('testsBody').innerHTML = `<p class="hint">${passed}/${cases.length} passing. These cases become the Apex unit tests for <code>PRM_DuplicateMatchService</code>.</p>
+    <table class="t"><thead><tr><th>Case</th><th>Object</th><th>Expected</th><th>Actual</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ═════════════════════════ EVENTS ═════════════════════════ */
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === b.dataset.tab));
+}));
+$('toggleTags').addEventListener('change', e => document.body.classList.toggle('hide-tags', !e.target.checked));
+function setDesignerVisible(show) {
+  document.body.classList.toggle('hide-designer', !show);
+  $('toggleDesigner').checked = show;
+  localStorage.setItem('dpDesignerVisible', show ? '1' : '0');
+}
+$('toggleDesigner').addEventListener('change', e => setDesignerVisible(e.target.checked));
+$('hideDesigner').addEventListener('click', () => setDesignerVisible(false));
+setDesignerVisible(localStorage.getItem('dpDesignerVisible') !== '0');
+$('toggleSteward').addEventListener('change', e => { state.steward = e.target.checked; renderGroup(); renderLocation(); });
+['gTax', 'gName', 'gNpi'].forEach(id => $(id).addEventListener('input', () => {
+  Object.keys(state.decisions).filter(k => k.startsWith('acct:')).forEach(k => delete state.decisions[k]);
+  panelState.attempted = false;
+  renderGroup();
+  if (id === 'gName') renderTypeAhead(true);
+}));
+$('gName').addEventListener('focus', () => renderTypeAhead(true));
+$('gName').addEventListener('blur', () => setTimeout(() => renderTypeAhead(false), 150));
+$('gNext').addEventListener('click', nextStep);
+$('gPrev').addEventListener('click', () => toast('Previous is never blocked by the panel.'));
+$('gSave').addEventListener('click', () => toast('Save for later keeps the panel\'s <code>SimilarGroups</code> node (status and decisions) in the saved JSON. On resume the panel searches again.'));
+$('hostSel').innerHTML = Object.entries(HOSTS).map(([k, h]) => `<option value="${k}">${esc(h.label)}</option>`).join('');
+$('hostSel').addEventListener('change', e => { cfg.host = e.target.value; panelState.attempted = false; renderHost(); });
+[['cfgBlock', 'block'], ['cfgReview', 'review'], ['cfgScore', 'score']].forEach(([id, key]) =>
+  $(id).addEventListener('change', e => { cfg[key] = e.target.checked; renderHost(); }));
+['lName', 'lAcct', 'lStreet', 'lCity', 'lState', 'lZip', 'lNpi', 'lEff'].forEach(id => $(id).addEventListener('input', () => {
+  Object.keys(state.decisions).filter(k => k.startsWith('loc:')).forEach(k => delete state.decisions[k]);
+  renderLocation();
+}));
+$('lScenario').addEventListener('change', e => loadScenario(e.target.value));
+$('ovrSave').addEventListener('click', saveDecision);
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+document.addEventListener('click', e => {
+  if (e.target.matches('[data-close]') || e.target.classList.contains('modal-backdrop')) { closeModals(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  e.preventDefault();
+  const { act, id } = el.dataset;
+  if (act === 'cmpGroup') openGroupCompare(id);
+  else if (act === 'cmpLoc') openLocationCompare(id);
+  else if (act === 'useGroup') {
+    const acct = ACCOUNTS.find(a => a.id === id), h = host();
+    const cls = scoreAccount(groupInput(), acct).cls || 'insufficient';
+    Object.keys(state.decisions).filter(k => k.startsWith('acct:')).forEach(k => delete state.decisions[k]);
+    state.decisions['acct:' + id] = { action: 'Used existing' };
+    logDecision('Account', id, cls, 'Used existing', '');
+    $('gName').value = acct.name;
+    closeModals(); renderTypeAhead(false); renderGroup();
+    const target = h.block ? `${h.step}:${h.block}${h.repeat ? '|1' : ''}` : h.step;
+    toast(`The panel writes <code>${esc(target)}:${esc(h.name[0])}-Block = { ExistingGroupId: ${esc(id)}, ${esc(h.name[0])}: "${esc(acct.name)}" }</code>.
+      <code>${esc(h.selLwc)}</code> picks it up; <code>PRMCreateGroupRecords</code> leaves Source System ID null and no Account is inserted.`);
+  } else if (act === 'changeGroup') {
+    Object.keys(state.decisions).filter(k => k.startsWith('acct:')).forEach(k => delete state.decisions[k]);
+    renderGroup();
+    toast('Change Group (existing LWC) clears the selection. The panel searches again.');
+  } else if (act === 'locAction') {
+    const action = el.dataset.action;
+    const consumes = action !== 'Create successor';
+    const r = scoreLocation(locationInput(), LOCATIONS.find(l => l.id === id));
+    state.decisions['loc:' + id] = { action, consumes };
+    logDecision('Practice Location', id, r.cls || 'insufficient', action, '');
+    closeModals(); renderLocation();
+    const msg = {
+      'Associated with existing': 'The practitioner is linked to the existing practice location. No new location or address is created.',
+      'Correct existing address': 'Opens the existing location in edit mode with the standardized address pre-filled. Audit history keeps the old value.',
+      'Reactivate existing': 'Reactivates the ended location (clears Effective To, sets Active) under the existing reinstate rules.',
+      'Create successor': 'The new location is created with <code>PRM_CrossReferenceFrom__c</code> pointing to the predecessor, and the predecessor gets <code>PRM_CrossReferenceTo__c</code>.'
+    }[action];
+    toast(msg);
+  } else if (act === 'notDup') openDecision(el.dataset.entity, id, el.dataset.cls);
+  else if (act === 'undo') { delete state.decisions[el.dataset.key]; renderGroup(); renderLocation(); }
+});
+$('lCreate').addEventListener('click', () => toast('A new practice location would be created. The server rechecks for duplicates before saving.'));
+
+renderHost();
+loadScenario('C');
+renderLog();
+renderSpec();
+</script>
+</body>
+</html>

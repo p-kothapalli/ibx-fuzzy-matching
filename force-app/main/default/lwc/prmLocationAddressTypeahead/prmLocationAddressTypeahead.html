@@ -1,0 +1,128 @@
+<template>
+  <div class={formElementClass}>
+    <label class="slds-form-element__label" for="line1-input">
+      <abbr lwc:if={isRequired} class="slds-required" title="required">* </abbr>{label}
+    </label>
+    <div class="slds-form-element__control">
+      <div class="slds-combobox_container">
+        <div class={comboboxClass}>
+          <div
+            class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right"
+            role="none"
+          >
+            <input
+              id="line1-input"
+              data-id="input"
+              type="text"
+              class="slds-input slds-combobox__input"
+              role="combobox"
+              autocomplete="off"
+              aria-autocomplete="list"
+              aria-haspopup="listbox"
+              aria-controls="location-listbox"
+              aria-expanded={ariaExpanded}
+              aria-activedescendant={activeDescendant}
+              aria-required={ariaRequired}
+              aria-describedby="line1-help"
+              value={displayValue}
+              maxlength={maxLength}
+              readonly={isReadOnly}
+              placeholder={placeholder}
+              onfocus={handleFocus}
+              oninput={handleInput}
+              onblur={handleBlur}
+              onkeydown={handleKeyDown}
+            />
+            <div
+              lwc:if={loading}
+              class="slds-input__icon-group slds-input__icon-group_right"
+            >
+              <div
+                role="status"
+                class="slds-spinner slds-spinner_brand slds-spinner_x-small slds-input__spinner"
+              >
+                <span class="slds-assistive-text">Loading existing locations</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+              </div>
+            </div>
+          </div>
+          <div
+            lwc:if={isOpen}
+            id="location-listbox"
+            class="slds-dropdown slds-dropdown_length-10 slds-dropdown_fluid c-dropdown"
+            role="listbox"
+            aria-label="Existing locations for this group"
+          >
+            <div class="c-list-header" role="presentation" data-id="list-header">
+              {listHeaderText}
+            </div>
+            <ul class="slds-listbox slds-listbox_vertical" role="presentation">
+              <template for:each={optionViews} for:item="option">
+                <li key={option.id} role="presentation" class="slds-listbox__item">
+                  <div
+                    id={option.domId}
+                    role="option"
+                    aria-selected={option.ariaSelected}
+                    aria-disabled={option.ariaDisabled}
+                    class={option.className}
+                    data-index={option.index}
+                    data-id={option.id}
+                    onmousedown={handleOptionMouseDown}
+                    onclick={handleOptionClick}
+                  >
+                    <template lwc:if={option.isAddNew}>
+                      <span class="c-add-new">+ {option.label}</span>
+                    </template>
+                    <template lwc:else>
+                      <span class="c-option-body">
+                        <span class="c-option-title">
+                          <span class="c-practice">{option.practiceName}</span>
+                          <span lwc:if={option.isPrimary} class="c-badge">Primary</span>
+                          <span lwc:if={option.statusLabel} class={option.statusClass}>{option.statusLabel}</span>
+                          <span lwc:if={option.matchText} class="c-match">{option.matchText}</span>
+                        </span>
+                        <span class="c-option-line">{option.streetLine}</span>
+                        <span class="c-option-line c-weak">
+                          {option.cityLine}
+                          <template lwc:if={option.locationNumber}>
+                            <span class="c-location-number">{option.locationNumber}</span>
+                          </template>
+                        </span>
+                        <span lwc:if={option.reason} class="c-option-line c-reason">
+                          Can't use: {option.reason}
+                        </span>
+                      </span>
+                    </template>
+                  </div>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="line1-help" class="c-help" aria-live="polite">
+      <div lwc:if={validityMessage} class="slds-form-element__help" data-id="validity">
+        {validityMessage}
+      </div>
+      <div lwc:if={showLoadFailed} class="c-note" data-id="load-failed">
+        Couldn't load existing locations
+      </div>
+      <div lwc:if={selectionError} class="c-note c-note_error" data-id="selection-error">
+        {selectionError}
+      </div>
+      <div lwc:if={showConfirmation} class="c-confirmation" data-id="confirmation">
+        <span>{confirmation}</span>
+        <button
+          type="button"
+          class="slds-button c-link-button"
+          data-id="clear-selection"
+          onclick={handleClearSelection}
+        >
+          Clear selection
+        </button>
+      </div>
+    </div>
+  </div>
+</template>

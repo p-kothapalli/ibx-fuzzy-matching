@@ -1,0 +1,339 @@
+<template>
+  <div class="c-panel">
+    <template lwc:if={showPanel}>
+      <div class="c-panel-header">
+        <h3 class="c-panel-title">Similar locations</h3>
+        <template lwc:if={resultCountText}>
+          <span class="c-hint" data-id="result-count">{resultCountText}</span>
+        </template>
+      </div>
+
+      <div aria-live="polite" data-id="results">
+        <template lwc:if={isIncomplete}>
+          <p class="c-hint" data-id="incomplete-state">
+            Enter the NPI, street number and street, state and ZIP to check for
+            existing locations.
+          </p>
+        </template>
+
+        <template lwc:if={isPoBox}>
+          <p class="c-hint" data-id="po-box-state">
+            PO Box addresses are not checked for duplicates.
+          </p>
+        </template>
+
+        <template lwc:if={isSearching}>
+          <div class="c-searching">
+            <div class="c-spinner-box">
+              <lightning-spinner
+                alternative-text="Checking for existing locations"
+                size="x-small"
+              ></lightning-spinner>
+            </div>
+            <span class="c-hint">Checking for existing locations…</span>
+          </div>
+        </template>
+
+        <template lwc:if={isError}>
+          <div class="c-banner c-banner_info" data-id="error-state">
+            <div class="c-banner-body">
+              <strong class="c-banner-title"
+                >We couldn't check for existing locations</strong
+              >
+              <span
+                >You can continue, but a duplicate may still be created.</span
+              >
+            </div>
+            <lightning-button
+              label="Retry"
+              data-id="retry"
+              onclick={handleRetry}
+            ></lightning-button>
+          </div>
+        </template>
+
+        <template lwc:if={isClear}>
+          <p class="c-hint" data-id="clear-state">
+            No existing locations match this address.
+          </p>
+        </template>
+
+        <template lwc:if={showResults}>
+          <template lwc:if={hasConfirmed}>
+            <div
+              class={confirmedBannerClass}
+              role="alert"
+              data-id="confirmed-banner"
+            >
+              <div class="c-banner-body">
+                <strong class="c-banner-title">{confirmedTitle}</strong>
+                <span>{confirmedBannerText}</span>
+              </div>
+            </div>
+            <template for:each={confirmedCards} for:item="card">
+              <article
+                key={card.key}
+                class={card.cardClass}
+                data-id="confirmed-card"
+              >
+                <div class="c-card-top">
+                  <span class={card.badgeClass}>{card.badgeLabel}</span>
+                  <span class="c-card-name">{card.practiceName}</span>
+                  <template lwc:if={card.statusLabel}>
+                    <span class={card.statusPillClass}>{card.statusLabel}</span>
+                  </template>
+                  <template lwc:if={card.similarityText}>
+                    <span class="c-card-score">{card.similarityText}</span>
+                  </template>
+                </div>
+                <ul class="c-meta">
+                  <template for:each={card.metaItems} for:item="item">
+                    <li key={item.key} class="c-meta-item">{item.text}</li>
+                  </template>
+                </ul>
+                <template lwc:if={card.hasReasons}>
+                  <p class="c-why">Why it matched</p>
+                  <ul class="c-signals">
+                    <template for:each={card.reasonChips} for:item="chip">
+                      <li key={chip.key} class={chip.className}>{chip.text}</li>
+                    </template>
+                  </ul>
+                </template>
+                <template lwc:if={card.compareOpen}>
+                  <table class="c-compare">
+                    <thead>
+                      <tr>
+                        <th scope="col">Field</th>
+                        <th scope="col">Entered</th>
+                        <th scope="col">Existing</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template for:each={card.comparisonRows} for:item="row">
+                        <tr key={row.key}>
+                          <th scope="row">{row.field}</th>
+                          <td>{row.entered}</td>
+                          <td>{row.existing}</td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </template>
+                <div class="c-actions">
+                  <template lwc:if={card.canUseExisting}>
+                    <lightning-button
+                      variant="brand"
+                      label="Use this location"
+                      title={card.useLabel}
+                      aria-label={card.useLabel}
+                      data-id={card.facilityId}
+                      onclick={handleUse}
+                    ></lightning-button>
+                  </template>
+                  <lightning-button
+                    label={card.compareButtonLabel}
+                    aria-label={card.compareLabel}
+                    aria-expanded={card.compareOpen}
+                    data-id={card.facilityId}
+                    onclick={handleToggleCompare}
+                  ></lightning-button>
+                  <template lwc:if={card.notReusableReason}>
+                    <span class="c-not-reusable" data-id="not-reusable"
+                      >{card.notReusableReason}</span
+                    >
+                  </template>
+                </div>
+              </article>
+            </template>
+          </template>
+
+          <template lwc:if={hasProbable}>
+            <template lwc:if={showProbableBanner}>
+              <div class="c-banner c-banner_warning" data-id="probable-banner">
+                <div class="c-banner-body">
+                  <strong class="c-banner-title"
+                    >This may be an existing location</strong
+                  >
+                  <span>Review the matches below. You can continue.</span>
+                </div>
+              </div>
+            </template>
+            <template for:each={probableCards} for:item="card">
+              <article
+                key={card.key}
+                class={card.cardClass}
+                data-id="probable-card"
+              >
+                <div class="c-card-top">
+                  <span class={card.badgeClass}>{card.badgeLabel}</span>
+                  <span class="c-card-name">{card.practiceName}</span>
+                  <template lwc:if={card.statusLabel}>
+                    <span class={card.statusPillClass}>{card.statusLabel}</span>
+                  </template>
+                  <template lwc:if={card.similarityText}>
+                    <span class="c-card-score">{card.similarityText}</span>
+                  </template>
+                </div>
+                <ul class="c-meta">
+                  <template for:each={card.metaItems} for:item="item">
+                    <li key={item.key} class="c-meta-item">{item.text}</li>
+                  </template>
+                </ul>
+                <template lwc:if={card.hasReasons}>
+                  <p class="c-why">Why it matched</p>
+                  <ul class="c-signals">
+                    <template for:each={card.reasonChips} for:item="chip">
+                      <li key={chip.key} class={chip.className}>{chip.text}</li>
+                    </template>
+                  </ul>
+                </template>
+                <template lwc:if={card.compareOpen}>
+                  <table class="c-compare">
+                    <tbody>
+                      <template for:each={card.comparisonRows} for:item="row">
+                        <tr key={row.key}>
+                          <th scope="row">{row.field}</th>
+                          <td>{row.entered}</td>
+                          <td>{row.existing}</td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </template>
+                <div class="c-actions">
+                  <lightning-button
+                    label={card.compareButtonLabel}
+                    aria-label={card.compareLabel}
+                    data-id={card.facilityId}
+                    onclick={handleToggleCompare}
+                  ></lightning-button>
+                </div>
+              </article>
+            </template>
+          </template>
+        </template>
+      </div>
+
+      <template lwc:if={submissionNotice}>
+        <p class="c-hint" data-id="submission-notice">{submissionNotice}</p>
+      </template>
+      <template lwc:if={poolTruncated}>
+        <p class="c-hint" data-id="pool-note">
+          Search limited to the first 1,000 locations at this address.
+        </p>
+      </template>
+      <template lwc:if={inlineMessage}>
+        <p class="c-inline-error" data-id="inline-message">{inlineMessage}</p>
+      </template>
+
+      <template lwc:if={showViewAllLink}>
+        <button
+          class="slds-button c-view-all"
+          data-id="view-all-link"
+          onclick={handleOpenViewAll}
+        >
+          {viewAllLabel}
+        </button>
+      </template>
+
+      <template lwc:if={showDetails}>
+        <details class="c-details">
+          <summary>Details</summary>
+          <p>
+            Request <code data-id="request-fingerprint">{requestFingerprint}</code>
+          </p>
+          <p>
+            Result <code data-id="result-fingerprint">{resultFingerprint}</code>
+          </p>
+        </details>
+      </template>
+    </template>
+
+    <template lwc:if={viewAll.open}>
+      <section
+        role="dialog"
+        tabindex="-1"
+        aria-modal="true"
+        aria-labelledby="view-all-heading"
+        class="slds-modal slds-fade-in-open"
+        onkeydown={handleModalKeydown}
+      >
+        <div class="slds-modal__container">
+          <header class="slds-modal__header">
+            <button
+              class="slds-button slds-button_icon slds-modal__close"
+              title="Close"
+              data-modal-focusable
+              onclick={handleCloseViewAll}
+            >
+              <lightning-icon
+                icon-name="utility:close"
+                size="small"
+                alternative-text="Close"
+              ></lightning-icon>
+            </button>
+            <h2
+              id="view-all-heading"
+              class="slds-modal__title slds-hyphenate"
+              tabindex="-1"
+              data-id="view-all-heading"
+            >
+              Locations with this NPI
+            </h2>
+          </header>
+          <div class="slds-modal__content slds-p-around_medium">
+            <template for:each={viewAllCards} for:item="card">
+              <article key={card.key} class={card.cardClass} data-id="view-all-card">
+                <div class="c-card-top">
+                  <span class="c-card-name">{card.practiceName}</span>
+                  <template lwc:if={card.statusLabel}>
+                    <span class={card.statusPillClass}>{card.statusLabel}</span>
+                  </template>
+                </div>
+                <ul class="c-meta">
+                  <template for:each={card.metaItems} for:item="item">
+                    <li key={item.key} class="c-meta-item">{item.text}</li>
+                  </template>
+                </ul>
+                <template lwc:if={card.notReusableReason}>
+                  <p class="c-not-reusable">{card.notReusableReason}</p>
+                </template>
+              </article>
+            </template>
+            <template lwc:if={viewAll.loading}>
+              <div class="c-spinner-box c-spinner-box_modal">
+                <lightning-spinner
+                  alternative-text="Loading locations"
+                  size="small"
+                ></lightning-spinner>
+              </div>
+            </template>
+            <template lwc:if={viewAll.error}>
+              <p class="c-inline-error">{viewAll.error}</p>
+            </template>
+            <template lwc:if={noViewAllRecords}>
+              <p class="c-hint">No other locations were found.</p>
+            </template>
+          </div>
+          <footer class="slds-modal__footer">
+            <template lwc:if={viewAll.hasMore}>
+              <lightning-button
+                label="Load more"
+                data-id="load-more"
+                data-modal-focusable
+                onclick={handleLoadMore}
+              ></lightning-button>
+            </template>
+            <lightning-button
+              class="slds-m-left_small"
+              label="Close"
+              data-modal-focusable
+              onclick={handleCloseViewAll}
+            ></lightning-button>
+          </footer>
+        </div>
+      </section>
+      <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+  </div>
+</template>

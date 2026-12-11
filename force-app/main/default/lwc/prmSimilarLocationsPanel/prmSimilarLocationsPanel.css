@@ -1,0 +1,367 @@
+:host {
+  display: block;
+  /* Light tints use the palette -90/-80 hooks; the semantic *-container-1 hooks are saturated alert fills. */
+  --c-text: var(--slds-g-color-palette-neutral-10, #181818);
+  --c-text-weak: var(--slds-g-color-palette-neutral-40, #5c5c5c);
+  --c-border: var(--slds-g-color-palette-neutral-90, #e5e5e5);
+  --c-surface: var(--slds-g-color-surface-container-1, #ffffff);
+  --c-surface-shade: var(--slds-g-color-palette-neutral-95, #f3f3f3);
+  --c-neutral: var(--slds-g-color-palette-neutral-60, #939393);
+  --c-error: var(--slds-g-color-palette-red-40, #ba0517);
+  --c-error-container: var(--slds-g-color-palette-red-90, #feded8);
+  --c-error-border: var(--slds-g-color-palette-red-80, #feb8ab);
+  --c-error-text: var(--slds-g-color-palette-red-20, #640103);
+  --c-warning: var(--slds-g-color-palette-yellow-40, #8c4b02);
+  --c-warning-accent: var(--slds-g-color-palette-orange-60, #dd7a01);
+  --c-warning-container: var(--slds-g-color-palette-yellow-90, #f9e3b6);
+  --c-warning-border: var(--slds-g-color-palette-yellow-80, #fcc003);
+  --c-warning-text: var(--slds-g-color-palette-yellow-20, #4f2100);
+  --c-success: var(--slds-g-color-palette-green-50, #2e844a);
+  --c-success-container: var(--slds-g-color-palette-green-90, #cdefc4);
+  --c-success-border: var(--slds-g-color-palette-green-80, #91db8b);
+  --c-success-text: var(--slds-g-color-palette-green-20, #143b25);
+  --c-info-container: var(--slds-g-color-palette-blue-90, #d8e6fe);
+  --c-info-border: var(--slds-g-color-palette-blue-80, #aacbff);
+  --c-info-text: var(--slds-g-color-palette-blue-20, #032d60);
+  --c-radius: var(--slds-g-radius-border-2, 0.25rem);
+  --c-mono: Menlo, Consolas, monospace;
+}
+
+.c-panel {
+  margin: var(--slds-g-spacing-2, 0.5rem) 0 var(--slds-g-spacing-4, 1rem);
+  color: var(--c-text);
+}
+
+/* Header */
+
+.c-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--slds-g-spacing-2, 0.5rem);
+  margin-bottom: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-panel-title {
+  margin: 0;
+  font-size: var(--slds-g-font-scale-1, 0.875rem);
+  font-weight: var(--slds-g-font-weight-7, 700);
+  white-space: nowrap;
+}
+
+.c-hint {
+  margin: 0;
+  color: var(--c-text-weak);
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+}
+
+/* Searching */
+
+.c-searching {
+  display: flex;
+  align-items: center;
+  gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-spinner-box {
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.c-spinner-box_modal {
+  width: 100%;
+  height: 3rem;
+}
+
+/* Banners */
+
+.c-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--slds-g-spacing-3, 0.75rem);
+  padding: 0.625rem 0.875rem;
+  margin-bottom: var(--slds-g-spacing-3, 0.75rem);
+  border: 1px solid transparent;
+  border-radius: var(--c-radius);
+}
+
+.c-banner-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.c-banner-title {
+  display: block;
+  font-weight: var(--slds-g-font-weight-7, 700);
+}
+
+.c-banner_error {
+  background: var(--c-error-container);
+  border-color: var(--c-error-border);
+  color: var(--c-error-text);
+}
+
+.c-banner_warning {
+  background: var(--c-warning-container);
+  border-color: var(--c-warning-border);
+  color: var(--c-warning-text);
+}
+
+.c-banner_success {
+  background: var(--c-success-container);
+  border-color: var(--c-success-border);
+  color: var(--c-success-text);
+}
+
+.c-banner_info {
+  background: var(--c-info-container);
+  border-color: var(--c-info-border);
+  color: var(--c-info-text);
+}
+
+/* Candidate cards */
+
+.c-card {
+  padding: var(--slds-g-spacing-3, 0.75rem);
+  margin-bottom: 0.625rem;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 4px solid var(--c-neutral);
+  border-radius: var(--c-radius);
+}
+
+.c-card_confirmed {
+  border-left-color: var(--c-error);
+}
+
+.c-card_probable {
+  border-left-color: var(--c-warning-accent);
+}
+
+.c-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-card-name {
+  font-size: var(--slds-g-font-scale-1, 0.875rem);
+  font-weight: var(--slds-g-font-weight-6, 600);
+  overflow-wrap: anywhere;
+}
+
+.c-card-score {
+  margin-left: auto;
+  color: var(--c-text-weak);
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+  font-weight: var(--slds-g-font-weight-7, 700);
+}
+
+/* Classification badges */
+
+.c-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--slds-g-radius-border-pill, 15rem);
+  font-size: 0.6875rem;
+  font-weight: var(--slds-g-font-weight-7, 700);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.c-badge_confirmed {
+  background: var(--c-error-container);
+  color: var(--c-error);
+}
+
+.c-badge_confirmed::before {
+  content: "\26D4";
+}
+
+.c-badge_probable {
+  background: var(--c-warning-container);
+  color: var(--c-warning);
+}
+
+.c-badge_probable::before {
+  content: "\26A0";
+}
+
+.c-badge_different {
+  background: var(--c-surface-shade);
+  color: var(--c-text-weak);
+}
+
+/* Record status pills */
+
+.c-status-pill {
+  padding: 0 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 0.1875rem;
+  font-size: 0.6875rem;
+  font-weight: var(--slds-g-font-weight-6, 600);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.c-status-pill_active {
+  color: var(--c-success);
+}
+
+.c-status-pill_pending {
+  color: var(--c-warning);
+}
+
+.c-status-pill_inactive {
+  color: var(--c-text-weak);
+}
+
+.c-status-pill_terminated {
+  color: var(--c-error);
+}
+
+/* Record details */
+
+.c-meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--c-text-weak);
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+}
+
+.c-meta-item:not(:last-child)::after {
+  content: "\00B7";
+  margin: 0 0.375rem;
+}
+
+.c-code {
+  margin-left: 0.25rem;
+  font-family: var(--c-mono);
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+
+/* Why it matched */
+
+.c-why {
+  margin: var(--slds-g-spacing-2, 0.5rem) 0 0.25rem;
+  color: var(--c-text-weak);
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+}
+
+.c-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 var(--slds-g-spacing-2, 0.5rem);
+  padding: 0;
+  list-style: none;
+}
+
+.c-signal {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.1875rem;
+  font-size: 0.6875rem;
+}
+
+.c-signal_match {
+  background: var(--slds-g-color-palette-green-95, #ebf7e6);
+  color: var(--slds-g-color-palette-green-20, #194e31);
+}
+
+.c-signal_neutral {
+  background: var(--c-surface-shade);
+  color: var(--c-text-weak);
+}
+
+/* Compare */
+
+.c-compare {
+  width: 100%;
+  margin-bottom: var(--slds-g-spacing-2, 0.5rem);
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+}
+
+.c-compare th,
+.c-compare td {
+  padding: 0.3125rem 0.375rem;
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.c-compare th {
+  width: 30%;
+  color: var(--c-text-weak);
+  font-weight: var(--slds-g-font-weight-4, 400);
+}
+
+.c-compare td {
+  font-family: var(--c-mono);
+}
+
+/* Actions */
+
+.c-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.c-not-reusable {
+  color: var(--c-error);
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+}
+
+.c-review {
+  padding: var(--slds-g-spacing-3, 0.75rem);
+  margin-top: var(--slds-g-spacing-2, 0.5rem);
+  background: var(--c-surface-shade);
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-radius);
+}
+
+.c-review .c-actions {
+  margin-top: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-inline-error {
+  margin: 0.25rem 0 0;
+  color: var(--c-error);
+  font-size: 0.8125rem;
+}
+
+.c-view-all {
+  margin-top: 0.25rem;
+}
+
+.c-details {
+  margin-top: var(--slds-g-spacing-2, 0.5rem);
+  color: var(--c-text-weak);
+  font-size: var(--slds-g-font-scale-neg-1, 0.75rem);
+}
+
+.c-details code {
+  font-family: var(--c-mono);
+  overflow-wrap: anywhere;
+}
+
+.slds-modal__container {
+  max-width: 48rem;
+}
+
+.slds-modal__content .c-card:last-child {
+  margin-bottom: 0;
+}

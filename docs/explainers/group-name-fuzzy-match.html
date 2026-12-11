@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en" data-register="blueprint">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real QA names show where exact cleaning ends and 80% similarity begins</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 40V24l14-8 14 8v16l-14 8-14-8Z' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2338bdf8'/%3E%3C/svg%3E">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style data-ve-kit>
+/* visual-explainer kit. The renderer inlines this file at <link rel="stylesheet" data-ve-kit>.
+   Tokens sit in :where(), so a page's own :root rules (topic motif, a named palette) always win.
+   A page picks its register with <html data-register="instrument|blueprint|paper|editorial">; Instrument is the default. */
+
+/* scale, shared by every register */
+:where(:root) {
+  color-scheme: light dark;
+  --t-label: .75rem; --t-small: .875rem; --t-body: 1rem; --t-lead: 1.25rem; --t-h2: 1.625rem; --t-h1: clamp(2.25rem, 5.5vw, 4rem);
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem;
+  --r-1: 4px; --r-2: 10px;
+  --ease: cubic-bezier(.16,1,.3,1); --fast: 150ms; --med: 300ms; --slow: 500ms;
+}
+
+/* Instrument (default): Geist, near-black and amber; dark first */
+:where(:root) {
+  --bg: #0b0d0c; --surface: #121614; --border: #1f2522; --border-bright: #5e6662;
+  --text: #e6ebe8; --text-dim: #919d97; --accent: #f2a93b; --accent-dim: rgba(242,169,59,.14);
+  --ok: #6fcf97; --warn: #e8c547; --risk: #ef6f5c; --info: #6cb6e0;
+  --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  --font-body: 'Geist', 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-display: var(--font-body); --display-weight: 600;
+  --stage: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 13%, transparent) 1px, transparent 1.5px) 0 0 / 20px 20px;
+}
+@media (prefers-color-scheme: light) {
+  :where(:root) {
+    --bg: #f4f5f3; --surface: #ffffff; --border: #dfe3e0; --border-bright: #888e8b;
+    --text: #121614; --text-dim: #545e59; --accent: #955700; --accent-dim: rgba(149,87,0,.12);
+    --ok: #1c7443; --warn: #7a5e00; --risk: #b0341e; --info: #1a6890;
+    --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  }
+}
+
+/* Blueprint: IBM Plex, blue-black, a 24px line grid on the stage, r-1 everywhere; dark first */
+:where(:root[data-register="blueprint"]) {
+  --bg: #0d1520; --surface: #132031; --border: #22324a; --border-bright: #596b87;
+  --text: #e3ecf5; --text-dim: #92a6bb; --accent: #ffb547; --accent-dim: rgba(255,181,71,.14);
+  --ok: #6fd3a0; --warn: #e8d36a; --risk: #ff7b6b; --info: #7cc0f0;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --r-2: 4px;
+  --stage: linear-gradient(color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px;
+}
+@media (prefers-color-scheme: light) {
+  :where(:root[data-register="blueprint"]) {
+    --bg: #f2f6fa; --surface: #ffffff; --border: #d6e0ea; --border-bright: #818f9e;
+    --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --accent-dim: rgba(163,71,0,.12);
+    --ok: #1c7443; --warn: #776300; --risk: #b0341e; --info: #145f99;
+  }
+}
+
+/* Paper: Newsreader headings over Atkinson Hyperlegible, ink blue; light first */
+:where(:root[data-register="paper"]) {
+  --bg: #f7f7f4; --surface: #ffffff; --border: #e3e3dc; --border-bright: #8e8e8a;
+  --text: #17191c; --text-dim: #575c63; --accent: #2c4cd0; --accent-dim: rgba(44,76,208,.12);
+  --ok: #1d7443; --warn: #836000; --risk: #b3301d; --info: #1b6a94;
+  --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  --font-body: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --font-display: 'Newsreader', Georgia, serif; --display-weight: 500;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root[data-register="paper"]) {
+    --bg: #111316; --surface: #181b1f; --border: #262a30; --border-bright: #62676c;
+    --text: #e8e8e3; --text-dim: #9ba1a9; --accent: #93a6ff; --accent-dim: rgba(147,166,255,.14);
+    --ok: #6cc492; --warn: #e3b94d; --risk: #f0806b; --info: #6fb8dc;
+    --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  }
+}
+
+/* Editorial: Instrument Serif display over Instrument Sans; light first */
+:where(:root[data-register="editorial"]) {
+  --bg: #fbfbf9; --surface: #f1f0ec; --border: #e2e0da; --border-bright: #8c8a85;
+  --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --accent-dim: rgba(204,52,24,.12);
+  --ok: #1d7443; --warn: #836000; --risk: #a01d48; --info: #1b6a94;
+  --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  --font-body: 'Instrument Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Instrument Serif', Georgia, serif; --display-weight: 400;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root[data-register="editorial"]) {
+    --bg: #0f0f0f; --surface: #1a1a19; --border: #2b2a28; --border-bright: #696763;
+    --text: #f2f0eb; --text-dim: #a4a19b; --accent: #ff6e50; --accent-dim: rgba(255,110,80,.14);
+    --ok: #6cc492; --warn: #e3b94d; --risk: #f57fa2; --info: #7cb8e8;
+    --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  }
+}
+
+/* base */
+html { font-size: 17px; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 400 var(--t-body)/1.6 var(--font-body); text-wrap: pretty; font-kerning: normal; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-dim); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { max-width: 64rem; margin: 0 auto; padding: var(--s-8) var(--s-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+section, figure, header { min-width: 0; }
+header { display: grid; gap: var(--s-4); }
+header + figure { margin-top: calc(var(--s-6) - var(--s-8)); }
+/* text-box trims to cap height and baseline, so gaps are measured from the letters, not the line box */
+h1, h2, .kpi .val { text-box: trim-both cap alphabetic; }
+h1 { font-size: var(--t-h1); line-height: 1.05; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -.035em; text-wrap: balance; max-width: 16ch; margin-bottom: var(--s-2); }
+h1 .num { color: var(--accent); font-variant-numeric: tabular-nums; }
+h2 { font-size: var(--t-h2); line-height: 1.2; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -.015em; text-wrap: balance; }
+/* section opener: hairline, mono label in columns 1–3, h2 in 4–12, on one baseline */
+.sec-head { display: grid; gap: var(--s-3) var(--s-5); align-items: baseline; border-top: 1px solid var(--border); padding-top: var(--s-5); margin-bottom: var(--s-6); }
+@media (min-width: 52rem) { .sec-head { grid-template-columns: 3fr 9fr; } }
+/* the other opener, a bare label above the h2, gets the same gaps, so the h2 never sits on the figure below */
+section > .ve-label:has(+ h2) { margin-bottom: var(--s-3); }
+section > h2 { margin-bottom: var(--s-6); }
+h3 { font-size: var(--t-body); line-height: 1.3; font-weight: 600; }
+.eyebrow { display: flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.eyebrow::before { content: ''; width: 1.25rem; height: 2px; background: currentColor; }
+.ve-label { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.caps { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--text); }
+.lead { font-size: var(--t-lead); line-height: 1.5; color: var(--text-dim); max-width: 44ch; }
+.lead b { color: var(--text); font-weight: 600; }
+.meta { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.unit { font-size: .5em; font-weight: 500; color: var(--text-dim); letter-spacing: 0; }
+code { font: .875em var(--font-mono); font-variant-ligatures: none; }
+/* prose by element, at zero specificity so a page's own rules win: the measure on a section's own text (a card or a table sets
+   its own), code blocks, bare lists, and the gaps between a section's blocks (text to text closer than a block, the line after
+   an h3 closest). The opener keeps its own gaps, so h2 gets none. */
+:where(main, section:not(.sources)) > :where(p, ul, ol) { max-width: 65ch; }
+:where(pre) { font: 500 var(--t-small)/1.55 var(--font-mono); font-variant-ligatures: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); overflow-x: auto; }
+:where(pre) code { font: inherit; }
+:where(main :is(ul, ol):not([class])) { padding-left: 1.25rem; display: grid; gap: var(--s-2); }
+:where(section:not(.sources) > * + :not(h2)) { margin-top: var(--s-5); }
+:where(section:not(.sources) > :is(p, ul, ol) + :is(p, ul, ol)) { margin-top: var(--s-3); }
+:where(section:not(.sources) > h3 + *) { margin-top: var(--s-2); }
+
+/* section nav for 4+ sections: a sticky bar before <main>, aligned to its column; the links alone scroll sideways on a phone, and
+   kit.js marks the section in view */
+.ve-toc { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--s-4); padding: 0 max(var(--s-5), (100% - 64rem) / 2 + var(--s-5)); background: var(--bg); border-bottom: 1px solid var(--border); }
+.ve-toc > div { display: flex; flex: 1; gap: var(--s-1); min-width: 0; padding: var(--s-2) 0; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.ve-toc > div::-webkit-scrollbar { display: none; }
+.ve-toc a { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); text-decoration: none; padding: var(--s-2); border-radius: var(--r-1); white-space: nowrap; }
+.ve-toc a:hover { color: var(--text); }
+.ve-toc a[aria-current] { color: var(--text); background: var(--accent-dim); }
+.ve-toc .pos { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+:where(body:has(> .ve-toc) main > *) { scroll-margin-top: 4rem; }
+
+/* figure: the stage is a faint dot grid, so nodes read as objects placed on it */
+.frame { background: var(--stage), var(--bg); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-5); overflow-x: auto; }
+figcaption { font-size: var(--t-body); color: var(--text-dim); margin-top: var(--s-3); max-width: 65ch; }
+.fig-n { font: 600 var(--t-label) var(--font-mono); color: var(--text); margin-right: var(--s-2); }
+
+/* diagram kit (references/diagrams.md) */
+/* min-width keeps 14-unit labels >= 12px as rendered; narrow screens scroll the frame instead. kit/render.mjs sets --ve-min for a viewBox wider than 816. */
+.ve-svg { width: 100%; min-width: var(--ve-min, 700px); height: auto; display: block; font: 500 17px var(--font-body); }
+.ve-n .sh { fill: url(#ve-node); stroke: var(--border-bright); stroke-width: 1.5; filter: drop-shadow(0 6px 14px var(--lift)); transition: stroke var(--fast) var(--ease), opacity var(--med) var(--ease); }
+.ve-n .lid { fill: var(--node-top); }
+.ve-n.is-key .sh { fill: color-mix(in srgb, var(--accent) 11%, var(--surface)); stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) var(--halo), transparent)); }
+.ve-n text { fill: var(--text); text-anchor: middle; dominant-baseline: central; font-weight: 600; }
+.ve-n .sub { fill: var(--text-dim); font: 500 14px var(--font-mono); }
+.ve-n .gl { fill: none; stroke: var(--text-dim); stroke-width: 1.5; stroke-linejoin: round; }
+.ve-n .ve-kind { fill: var(--text-dim); font: 600 14px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.ve-n.is-key .gl { stroke: var(--accent); }
+.ve-e { fill: none; stroke: var(--text-dim); stroke-width: 1.75; marker-end: url(#ve-ah); }
+.ve-e.is-hot { stroke: var(--accent); stroke-width: 2.75; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.ve-e.is-async { stroke-dasharray: 6 5; }
+.ve-el { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.ve-el.l { text-anchor: end; } .ve-el.r { text-anchor: start; }
+/* a dashed boundary around a group, with a mono tag in its corner */
+.ve-bnd { fill: none; stroke: var(--border-bright); stroke-width: 1; stroke-dasharray: 6 5; }
+.ve-bnd-t { fill: var(--text-dim); font: 600 14px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+/* a plain mono label on a drawing (a note, a count); .key and .risk color it */
+.ve-tag { fill: var(--text-dim); font: 500 14px var(--font-mono); }
+.ve-tag.key { fill: var(--accent); } .ve-tag.risk { fill: var(--risk); }
+/* a slot in a queue or worker pool; .is-on fills it (.on is the stepper's) */
+.ve-slot { fill: var(--surface); stroke: var(--border-bright); stroke-width: 1.25; }
+.ve-slot.is-on { fill: var(--accent-dim); stroke: var(--accent); stroke-width: 1.75; }
+/* chart axes and ticks, and their labels */
+.ve-axis { fill: none; stroke: var(--border-bright); stroke-width: 1; }
+.ve-axis-t { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; font-variant-numeric: tabular-nums; }
+/* <ve-flow> on a page: its labels stay at 12 px or more, and a small drawing grows no more than 1.3× (kit/flow.mjs sets both) */
+.ve-svg.ve-flow { min-width: var(--min); max-width: var(--max); }
+/* flags on <ve-flow> parts: new, gone (an arrow also gets ✕) */
+.ve-n.is-new .sh { stroke: var(--ok); stroke-dasharray: 6 4; }
+.ve-n.is-gone .sh { stroke: var(--risk); stroke-dasharray: 3 4; opacity: .7; }
+.ve-n.is-gone text { text-decoration: line-through; }
+.ve-e.is-new { stroke: var(--ok); }
+.ve-e.is-gone { stroke: var(--risk); stroke-dasharray: 3 4; }
+/* a walked machine (references/machines.md): a state that can still reach a broken rule, the shortest way there, and the state
+   that breaks it; later rules win, so the breaking state stays red on the path */
+.ve-n.is-may-break .sh { stroke: var(--warn); } .ve-n.is-may-break:not(.is-key) .sh { fill: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+/* in a stepper the path lights only on its last step, the full picture; elsewhere it is always lit. :where() keeps the
+   condition from adding specificity, so .is-breaks below still wins and the breaking state stays red */
+.ve-n.is-bug-path:not(:where(.ve-steps:not(.is-full) *)) .sh, .ve-e.is-bug-path:not(:where(.ve-steps:not(.is-full) *)) { stroke: var(--accent); }
+.ve-n.is-breaks .sh, .ve-steps .ve-n.is-breaks.now > .sh { stroke: var(--risk); stroke-width: 2.5; stroke-dasharray: 6 3; }
+.ve-x { fill: var(--risk); font: 600 16px var(--font-mono); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+/* <ve-stack>: one bar split in proportion; labels under their segments */
+.ve-stack rect { fill: color-mix(in srgb, var(--text) 9%, var(--surface)); stroke: var(--border-bright); stroke-width: 1.5; }
+.ve-stack rect.hot { fill: var(--accent-dim); stroke: var(--accent); }
+.ve-stack text { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+
+/* numbered callouts and edge numbers (references/diagrams.md): .now fills the current one; .q keeps an edge number quiet until its step */
+.ve-co circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.75; }
+.ve-co text { fill: var(--accent); font: 600 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+.ve-co.now circle { fill: var(--accent); } .ve-co.now text { fill: var(--surface); }
+.ve-co.q circle { stroke: var(--border-bright); } .ve-co.q text { fill: var(--text-dim); }
+.ve-co.q.now circle { fill: var(--accent); stroke: var(--accent); } .ve-co.q.now text { fill: var(--surface); }
+
+/* dimension lines (references/diagrams.md) */
+.ve-dim path { fill: none; stroke-width: 1; } .ve-dim .ext { stroke: var(--border-bright); } .ve-dim .ln { stroke: var(--text-dim); }
+.ve-dim text { fill: var(--text); font: 500 14px var(--font-mono); text-anchor: middle; }
+.ve-dim.is-key .ln { stroke: var(--accent); } .ve-dim.is-key text { fill: var(--accent); }
+
+/* flow dots: they travel under the nodes, so a dot enters a box and leaves from the far side */
+[data-flow] { fill: none; stroke: none; }
+.ve-dots circle { fill: var(--text); }
+.ve-dots .hit { fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
+.ve-steps:not(.is-full) .ve-dots { display: none; }
+
+/* linked highlighting: same data-ref lights up together */
+/* Dim shapes, never text below 4.5:1: unlit labels drop to --text-dim instead of fading. */
+.ve-ref { text-decoration: underline dotted var(--text-dim) 1px; text-underline-offset: .22em; border-radius: var(--r-1); transition: background var(--fast) var(--ease); }
+.ve-ref.is-lit { background: var(--accent-dim); text-decoration-color: var(--accent); }
+svg [data-ref] { transition: opacity var(--med) var(--ease); }
+svg.has-lit path[data-ref]:not(.is-lit), svg.has-lit g[data-ref]:not(.is-lit) .sh { opacity: .25; }
+svg.has-lit g[data-ref]:not(.is-lit) text, svg.has-lit text[data-ref]:not(.is-lit) { fill: var(--text-dim); }
+.ve-n.is-lit .sh { stroke: var(--accent); }
+.ve-e.is-lit { stroke: var(--accent); }
+.ve-el.is-lit { fill: var(--text); }
+.case.is-lit { border-color: var(--accent); }
+
+/* stepper / scene player */
+/* Future steps: shapes stay as a faint outline; their labels are hidden, not faded to an unreadable gray. */
+.ve-steps [data-s] { transition: opacity var(--slow) var(--ease), stroke-dashoffset var(--slow) var(--ease); }
+.ve-steps [data-s]:not(.on) { opacity: .15; }
+.ve-steps g[data-s]:not(.on) text, .ve-steps text[data-s]:not(.on) { opacity: 0; }
+.ve-steps path[pathLength][data-s] { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ve-steps path[pathLength][data-s].on { stroke-dashoffset: 0; }
+.ve-steps .ve-n.now > .sh { stroke: var(--accent); }
+/* replay: the edges that fired light until the full picture, and each token runs its path once, after --d; edges and nodes still show the step without tokens */
+.ve-steps:not(.is-full) .ve-e.now { stroke: var(--accent); stroke-width: 2.75; }
+.ve-tok { fill: var(--accent); visibility: hidden; }
+.ve-steps:not(.is-still) .ve-tok.now { visibility: visible; animation: ve-run var(--dur, 900ms) ease-in-out var(--d, 0ms) both; }
+@keyframes ve-run { from { offset-distance: 0%; opacity: 0; } 10%, 75% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+/* a part that comes and goes (a queued job, a busy slot): shown only on the steps its data-s lists, arriving after --d */
+.ve-steps .ve-at { transition: opacity var(--med) var(--ease); }
+.ve-steps .ve-at:not(.now) { opacity: 0; }
+.ve-steps .ve-at.now { transition-delay: var(--d, 0ms); }
+/* a changing value: one text per step at one spot; the latest step's shows, swapped without a crossfade */
+/* zero-specificity parent, so a value inside a node, a dimension, or a stack keeps that part's own fill and font */
+:where(.ve-vals) text { fill: var(--text-dim); } :where(.ve-vals) .sub { font: 500 14px var(--font-mono); }
+.ve-steps .ve-vals text { transition: none; }
+.ve-vals text.on:has(~ text.on) { opacity: 0; }
+.ve-player { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-4); }
+.ve-cap { grid-column: 1 / -1; list-style: none; padding: 0; min-height: 3.2em; }
+.ve-cap li::before { content: attr(data-n); font: 600 var(--t-label) var(--font-mono); color: var(--accent); margin-right: var(--s-3); font-variant-numeric: tabular-nums; }
+.ve-player input { accent-color: var(--accent); min-width: 0; }
+button { font: 500 var(--t-small) var(--font-mono); color: var(--text); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); padding: var(--s-2) var(--s-3); cursor: pointer; transition: border-color var(--fast) var(--ease); }
+button:hover, button:focus-visible { border-color: var(--accent); }
+
+/* KPI strip: one frame, cells split by hairlines, each number with its picture. Flex, so a wrapped last row stretches instead of leaving an empty gray cell. */
+.kpis { display: flex; flex-wrap: wrap; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-2); overflow: hidden; }
+.kpi { flex: 1 1 14rem; background: var(--surface); padding: var(--s-5); display: grid; grid-template-rows: auto auto 1fr; gap: var(--s-3); min-width: 0; }
+.kpi .val { font: 600 2.75rem/1 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.ve-waffle { align-self: end; width: 11rem; height: auto; font: 500 13px var(--font-mono); overflow: visible; }
+.ve-waffle text { fill: var(--text-dim); dominant-baseline: central; }
+.ann { fill: none; stroke: var(--text-dim); stroke-width: 1; }
+.ve-bars { align-self: end; width: 100%; max-width: 16rem; height: auto; font: 500 13px var(--font-mono); overflow: visible; }
+.ve-bars text { fill: var(--text-dim); dominant-baseline: central; }
+.ve-bars rect { fill: var(--border-bright); transform-box: fill-box; transform-origin: left; transition: transform 900ms var(--ease) 150ms; }
+.ve-bars .hot { fill: var(--accent); }
+.ve-bars .hot + text { fill: var(--text); }
+
+/* small multiples: one mini diagram per case; the changed part takes the case's status color */
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: var(--s-4); }
+.case { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; transition: border-color var(--fast) var(--ease); }
+.case[data-st=ok] { --st: var(--ok); } .case[data-st=warn] { --st: var(--warn); } .case[data-st=risk] { --st: var(--risk); }
+.ve-mini { width: 100%; height: auto; font: 600 15px var(--font-body); }
+.ve-mini .ve-n .sh { filter: none; }
+/* a .cases column is never under 14.5rem, so a mini is ≥ 211 px and 14 units render ≥ 12.3 px */
+.ve-mini .ve-n .sub { font-size: 14px; }
+.ve-mini .is-st.ve-e { stroke: var(--st); stroke-width: 2.75; }
+.ve-mini .is-st .sh { stroke: var(--st); stroke-width: 2; }
+.ve-mini .is-st .sub { fill: var(--st); }
+.ve-mini .is-off { stroke-dasharray: 5 4; }
+.ve-mini .ve-e.is-off { opacity: .35; }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); padding: 2px var(--s-2); border: 1px solid currentColor; border-radius: var(--r-1); white-space: nowrap; justify-self: start; }
+.chip::before { content: ''; width: .5rem; height: .5rem; background: currentColor; }
+.chip.ok { color: var(--ok); } .chip.ok::before { border-radius: 50%; }
+.chip.warn { color: var(--warn); } .chip.warn::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.chip.risk { color: var(--risk); }
+
+/* a table: a scroll frame, the header in the label style, row rules only; .num cells are right-aligned numbers */
+.ve-table { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-2); }
+.ve-table table { border-collapse: collapse; width: 100%; font-size: var(--t-body); font-variant-numeric: tabular-nums; }
+.ve-table th, .ve-table td { padding: var(--s-3) var(--s-4); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+.ve-table thead th { background: var(--surface); font: 600 var(--t-label)/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.ve-table tbody th { font-weight: 600; }
+.ve-table tbody tr:last-child > * { border-bottom: 0; }
+.ve-table .num { text-align: right; font-family: var(--font-mono); }
+.ve-table td small { display: block; color: var(--text-dim); font-size: var(--t-small); }
+
+details { border-top: 1px solid var(--border); padding-top: var(--s-4); color: var(--text-dim); font-size: var(--t-body); }
+summary { cursor: pointer; font: 500 var(--t-label) var(--font-mono); margin-bottom: var(--s-2); }
+/* sources stay visible: readers check them without hunting for a toggle */
+.sources { border-top: 1px solid var(--border); padding-top: var(--s-4); display: grid; gap: var(--s-2); }
+
+/* entrance: blocks rise in once; bars grow as their block arrives (JS adds .js-motion only when motion is allowed) */
+.js-motion main > * { transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+.js-motion main > :not(.in) { opacity: 0; transform: translateY(1rem); }
+.js-motion main > :not(.in) .ve-bars rect { transform: scaleX(0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .ve-tok { display: none; } }
+
+@media print {
+  /* Print uses the register's light foregrounds on white, every step fully drawn, and no effects. */
+  :where(:root) { --bg: #fff; --surface: #fff; --border: #dfe3e0; --border-bright: #888e8b; --text: #121614; --text-dim: #545e59; --accent: #955700; --ok: #1c7443; --warn: #7a5e00; --risk: #b0341e; --info: #1a6890; --node-top: #fff; }
+  :where(:root[data-register="blueprint"]) { --border: #d6e0ea; --border-bright: #818f9e; --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --warn: #776300; --info: #145f99; }
+  :where(:root[data-register="paper"]) { --border: #e3e3dc; --border-bright: #8e8e8a; --text: #17191c; --text-dim: #575c63; --accent: #2c4cd0; --ok: #1d7443; --warn: #836000; --risk: #b3301d; --info: #1b6a94; }
+  :where(:root[data-register="editorial"]) { --border: #e2e0da; --border-bright: #8c8a85; --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --ok: #1d7443; --warn: #836000; --risk: #a01d48; --info: #1b6a94; }
+  .ve-player button, .ve-player input, .ve-dots { display: none; }
+  .ve-toc { display: none; }
+  .frame { overflow: visible; background: #fff; } .ve-svg, .ve-svg.ve-flow { min-width: 0; }
+  .frame, .case, .kpi { break-inside: avoid; } h2 { break-after: avoid; }
+  svg * { filter: none !important; }
+  .js-motion main > * { opacity: 1 !important; transform: none !important; }
+  .js-motion .ve-bars rect { transform: none !important; }
+  .ve-steps [data-s]:not(.on), .ve-steps g[data-s]:not(.on) text, .ve-steps text[data-s]:not(.on) { opacity: 1; }
+  .ve-steps .ve-at:not(.now) { opacity: 0; }
+  .ve-steps path[pathLength][data-s] { stroke-dashoffset: 0; }
+  .ve-tok, .ve-vals text:not(:last-child) { display: none; }
+}
+</style>
+<style>
+svg .t { fill: var(--text); font-size: 15px; }
+svg .t-dim { fill: var(--text-dim); font-size: 14px; }
+svg .t-st { fill: var(--st, var(--accent)); font-weight: 600; }
+svg .t-mono { fill: var(--text); font-size: 14px; font-family: var(--font-mono, monospace); }
+svg .t-mono.t-dim { fill: var(--text-dim); }
+svg .mk { fill: var(--accent); font-weight: 700; text-decoration: underline; }
+svg .strike { text-decoration: line-through; }
+.ve-mini .t, .ve-mini .t-dim, .ve-mini .t-mono { font-size: 14px; }
+.meta, .sources p, section p { overflow-wrap: anywhere; }
+.ve-svg .bar { fill: var(--text-dim); fill-opacity: .35; stroke: var(--text); stroke-width: 1.25; }
+.ve-svg .bar-key { fill: var(--accent); fill-opacity: .3; stroke: var(--accent); stroke-width: 1.5; }
+.ve-svg .bar-ws { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.ve-svg .band { fill: none; stroke-width: 6; stroke-linecap: butt; }
+.ve-svg .band-view { stroke: var(--border-bright); }
+.ve-svg .band-prob { stroke: var(--warn); stroke-dasharray: 10 5; }
+svg .pt { fill: var(--bg); stroke: var(--text); stroke-width: 1.75; }
+svg .pt-qa { fill: var(--accent); stroke: var(--accent); stroke-width: 1.5; }
+.ve-svg .tick { stroke: var(--text-dim); stroke-width: 1; }
+svg .tick-key { stroke: var(--accent); stroke-width: 2.5; }
+.ve-svg .pr { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.ve-svg .pr-x { fill: none; stroke: var(--risk); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ve-svg .link { stroke: var(--accent); stroke-width: 1.5; }
+svg .track { stroke: var(--border-bright); stroke-width: 3; }
+.ve-svg .row-key { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+svg .card-box { fill: none; stroke: var(--st, var(--border-bright)); stroke-width: 1.75; }
+svg .card-box.dashed { stroke-dasharray: 6 4; }
+svg .card-box.dotted { stroke-dasharray: 2 4; }
+svg .btn { fill: none; stroke: var(--border-bright); stroke-width: 1.25; }
+svg .btn-x { fill: none; stroke: var(--risk); stroke-width: 1.25; stroke-dasharray: 3 3; }
+.note { padding: var(--s-4); border: 1px solid var(--border-bright); border-radius: var(--r-2); max-width: 65ch; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ve-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+    <linearGradient id="ve-node" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--node-top)"/><stop offset="1" style="stop-color:var(--surface)"/></linearGradient>
+    <pattern id="ve-w-on" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8" height="8" rx="1.5" style="fill:var(--accent)"/></pattern>
+    <pattern id="ve-w-off" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="7" height="7" rx="1.5" style="fill:none;stroke:var(--text-dim)"/></pattern>
+  </defs>
+</svg>
+<nav class="ve-toc" aria-label="Sections"><div>
+<a href="#why">Why</a><a href="#clean">Cleaning</a><a href="#core">Core</a><a href="#score">Score</a><a href="#class">Rules</a><a href="#cases">QA replay</a><a href="#card">Cards</a><a href="#drift">Drift</a><a href="#next">Next steps</a>
+</div><span class="pos"></span></nav>
+<main>
+<header>
+  <p class="meta"><a href="../">← All IBX explainers</a></p>
+  <p class="eyebrow">POC · Duplicate prevention</p>
+  <h1>Real QA names show where exact cleaning ends and <span class="num">80%</span> similarity begins</h1>
+  <p class="lead">The check never searches the whole database by likeness. For candidate vendor groups under the typed Tax ID, it cleans both names and scores character pairs only after that. <b>An exact cleaned name holds the row. An 80% core asks the specialist to choose. Anything weaker is silent unless the NPI also matches.</b></p>
+  <p class="meta">Internal draft · explains <code>PRM_DuplicateMatchNormalizer</code> and <code>PRM_DuplicateMatchService</code> · QA replay 10 Nov 2026 · Built, but not yet wired into the active PAR form · Sibling: <a href="practice-location-duplicate-check.html">Practice Location Duplicate Check</a>, whose 80% is a street score after NPI and house-number gates</p>
+</header>
+
+<figure>
+  <div class="frame"><svg class="ve-svg" viewBox="0 0 960 350" aria-label="Overview. A typed group name is cleaned into an exact name. If it equals a candidate's exact name, the result is Confirmed and holds the row. Otherwise the legal suffix is removed to make a core, and the cores are scored by character pairs. A score of 80 or more is Probable. Below 80 with the same NPI goes to View all. Below 80 with a different NPI is not shown. All candidates share the typed Tax ID." role="img" style="--ve-min: 823px">
+    <rect class="ve-bnd" x="215" y="96" width="542" height="110" rx="8"/>
+    <text class="ve-bnd-t" x="229" y="198">candidate pool · same Tax ID only</text>
+
+    <path class="ve-e" d="M150 150 H230"/>
+    <text class="ve-el" x="182" y="140">cleans</text>
+    <path class="ve-e is-hot" d="M300 125 V48 H805"/>
+    <text class="ve-el r" x="310" y="40">equals a candidate</text>
+    <path class="ve-e" d="M370 150 H440"/>
+    <text class="ve-el" x="405" y="140">trims</text>
+    <path class="ve-e" d="M560 150 H625"/>
+    <text class="ve-el" x="592" y="140">pairs</text>
+    <path class="ve-e" d="M745 150 H805"/>
+    <text class="ve-el" x="781" y="140">≥ 80</text>
+    <path class="ve-e" d="M715 180 V250 H805"/>
+    <text class="ve-el l" x="795" y="272">&lt; 80 · same NPI</text>
+    <path class="ve-e is-async" d="M640 180 V316 H805"/>
+    <text class="ve-el l" x="795" y="306">&lt; 80 · NPI differs</text>
+
+    <g class="ve-n"><rect class="sh" x="20" y="120" width="130" height="60" rx="6"/><text x="85" y="139">Typed name</text><text class="sub" x="85" y="161">one group row</text></g>
+    <g class="ve-n"><rect class="sh" x="230" y="125" width="140" height="55" rx="6"/><text x="300" y="142">Exact name</text><text class="sub" x="300" y="164">suffix kept</text></g>
+    <g class="ve-n"><rect class="sh" x="440" y="125" width="120" height="55" rx="6"/><text x="500" y="142">Core</text><text class="sub" x="500" y="164">suffix off</text></g>
+    <g class="ve-n"><rect class="sh" x="625" y="125" width="120" height="55" rx="6"/><text x="685" y="142">Dice score</text><text class="sub" x="685" y="164">0 – 100</text></g>
+    <g class="ve-n is-key"><rect class="sh" x="805" y="20" width="150" height="56" rx="6"/><text x="880" y="37">Confirmed</text><text class="sub" x="880" y="59">holds the row</text></g>
+    <g class="ve-n"><rect class="sh" x="805" y="122" width="150" height="56" rx="6"/><text x="880" y="139">Probable</text><text class="sub" x="880" y="161">asks to choose</text></g>
+    <g class="ve-n"><rect class="sh" x="805" y="222" width="150" height="56" rx="6"/><text x="880" y="239">View all</text><text class="sub" x="880" y="261">counted, no card</text></g>
+    <g class="ve-n is-gone"><rect class="sh" x="805" y="292" width="150" height="48" rx="6"/><text x="880" y="316">Not shown</text></g>
+  </svg></div>
+  <figcaption><span class="fig-n">Fig. 1</span>Only an exact cleaned name blocks; the similarity score can at most ask the specialist to choose.</figcaption>
+</figure>
+
+<div class="kpis">
+  <div class="kpi"><span class="ve-label">Probable threshold</span><span class="val"><span data-count="80">80</span><span class="unit">%</span></span><small>character-pair score on cores</small></div>
+  <div class="kpi"><span class="ve-label">Blocking class</span><span class="val"><span data-count="1">1</span><span class="unit">Confirmed</span></span><small>exact cleaned name only</small></div>
+  <div class="kpi"><span class="ve-label">Probable cards</span><span class="val"><span data-count="5">5</span><span class="unit">max</span></span><small>per row, highest first</small></div>
+  <div class="kpi"><span class="ve-label">Legal suffixes</span><span class="val"><span data-count="13">13</span><span class="unit">words</span></span><small>removed only when trailing</small></div>
+</div>
+
+<section id="why" data-step="why">
+  <p class="ve-label caps">1 · Why</p>
+  <h2>QA holds duplicates that differ only in formatting</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 300" aria-label="QA sandbox analysis, 4 November 2026. Bars drawn to one scale: 1,585 sets of look-alike vendor groups, 1,821 extra Accounts, and 768 extras created by a person while the twin already existed. The 768 split into 62 that differ by whitespace only and 706 that differ by punctuation, ampersand, or a mix." role="img" style="--ve-min: 823px">
+      <text class="ve-bnd-t" x="20" y="28">QA sandbox analysis · 4 Nov 2026 · same Tax ID + cleaned name</text>
+      <text class="t" x="20" y="74">Look-alike sets</text>
+      <rect class="bar" x="230" y="56" width="609" height="28" rx="3"/>
+      <text class="t" x="850" y="76">1,585</text>
+      <text class="t" x="20" y="132">Extra Accounts</text>
+      <rect class="bar" x="230" y="114" width="700" height="28" rx="3"/>
+      <text class="t" x="840" y="162" text-anchor="end">1,821</text>
+      <text class="t" x="20" y="190">Created by a person</text>
+      <text class="t-dim" x="20" y="208">twin already existed</text>
+      <rect class="bar-ws" x="230" y="172" width="24" height="28" rx="2"/>
+      <rect class="bar-key" x="254" y="172" width="271" height="28" rx="2"/>
+      <text class="t" x="536" y="192">768</text>
+      <path class="ann" d="M242 200 V236"/>
+      <text class="t" x="230" y="256">62 whitespace only</text>
+      <path class="ann" d="M390 200 V236"/>
+      <text class="t" x="390" y="256">706 punctuation, &amp;, or mixed</text>
+      <text class="t-dim" x="230" y="284">The old check matched names exactly, ignoring only case, so every one got through.</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 2</span>Nine in ten person-created duplicates differ by more than spacing, so trimming alone would not have stopped them.</figcaption>
+  </figure>
+  <p>One live QA pair shows the gap: <b>Biometrics, Inc</b> and <b>Biometrics, Inc.</b> share a Tax ID and differ by one period. These counts come from a QA sandbox, not production.</p>
+</section>
+
+<section id="clean" data-step="clean">
+  <p class="ve-label caps">2 · Cleaning</p>
+  <h2>Cleaning is a fixed pipeline, and the legal suffix stays</h2>
+  <figure class="ve-steps">
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 320" aria-label="Six cleaning stages applied to four unit-test names. ABC Health, L.L.C. becomes abc health llc. A&amp;B Medical becomes a and b medical. North-East/Pediatrics becomes north east pediatrics. St. Mary's Clinic becomes st marys clinic. Changed characters are underlined." role="img" style="--ve-min: 823px">
+      <g data-s="1">
+        <text class="t-dim" x="20" y="54">1 · typed</text>
+        <text class="t-mono" x="200" y="54">ABC Health, L.L.C.</text>
+        <text class="t-mono" x="390" y="54">A&amp;B Medical</text>
+        <text class="t-mono" x="580" y="54">North-East/Pediatrics</text>
+        <text class="t-mono" x="770" y="54">St. Mary’s Clinic</text>
+      </g>
+      <g data-s="2">
+        <text class="t-dim" x="20" y="100">2 · lower case</text>
+        <text class="t-mono" x="200" y="100"><tspan class="mk">abc</tspan> <tspan class="mk">h</tspan>ealth, <tspan class="mk">l</tspan>.<tspan class="mk">l</tspan>.<tspan class="mk">c</tspan>.</text>
+        <text class="t-mono" x="390" y="100"><tspan class="mk">a</tspan>&amp;<tspan class="mk">b</tspan> <tspan class="mk">m</tspan>edical</text>
+        <text class="t-mono" x="580" y="100"><tspan class="mk">n</tspan>orth-<tspan class="mk">e</tspan>ast/<tspan class="mk">p</tspan>ediatrics</text>
+        <text class="t-mono" x="770" y="100"><tspan class="mk">s</tspan>t. <tspan class="mk">m</tspan>ary’s <tspan class="mk">c</tspan>linic</text>
+      </g>
+      <g data-s="3">
+        <text class="t-dim" x="20" y="146">3 · &amp; → and</text>
+        <text class="t-mono t-dim" x="200" y="146">abc health, l.l.c.</text>
+        <text class="t-mono" x="390" y="146">a<tspan class="mk">␣and␣</tspan>b medical</text>
+        <text class="t-mono t-dim" x="580" y="146">north-east/pediatrics</text>
+        <text class="t-mono t-dim" x="770" y="146">st. mary’s clinic</text>
+      </g>
+      <g data-s="4">
+        <text class="t-dim" x="20" y="192">4 · drop . , ’ '</text>
+        <text class="t-mono" x="200" y="192">abc health <tspan class="mk">llc</tspan></text>
+        <text class="t-mono t-dim" x="390" y="192">a and b medical</text>
+        <text class="t-mono t-dim" x="580" y="192">north-east/pediatrics</text>
+        <text class="t-mono" x="770" y="192"><tspan class="mk">st</tspan> <tspan class="mk">marys</tspan> clinic</text>
+      </g>
+      <g data-s="5">
+        <text class="t-dim" x="20" y="238">5 · other → space</text>
+        <text class="t-mono t-dim" x="200" y="238">abc health llc</text>
+        <text class="t-mono t-dim" x="390" y="238">a and b medical</text>
+        <text class="t-mono" x="580" y="238">north<tspan class="mk">␣</tspan>east<tspan class="mk">␣</tspan>pediatrics</text>
+        <text class="t-mono t-dim" x="770" y="238">st marys clinic</text>
+      </g>
+      <g data-s="6">
+        <rect class="row-key" x="190" y="262" width="760" height="34" rx="4"/>
+        <text class="t-dim" x="20" y="284">6 · collapse · trim</text>
+        <text class="t-mono" x="200" y="284">abc health llc</text>
+        <text class="t-mono" x="390" y="284">a and b medical</text>
+        <text class="t-mono" x="580" y="284">north east pediatrics</text>
+        <text class="t-mono" x="770" y="284">st marys clinic</text>
+        <text class="ve-tag key" x="190" y="314">exact name · suffix still present</text>
+      </g>
+    </svg></div>
+    <div class="ve-player">
+      <ol class="ve-cap">
+        <li data-n="1/6">The specialist types a name. Tabs, line breaks, and non-breaking spaces become plain spaces first.</li>
+        <li data-n="2/6">Every letter folds to lower case. Accented letters stay, so Clínica José is not Clinica Jose.</li>
+        <li data-n="3/6">An ampersand becomes the word “and” with a space on each side, so A&amp;B cannot fuse into one word.</li>
+        <li data-n="4/6">Periods, commas, and straight or curly apostrophes are deleted, so L.L.C. becomes llc.</li>
+        <li data-n="5/6">Any other run of non-letters, such as a hyphen or a slash, becomes one space.</li>
+        <li data-n="6/6">Spaces collapse and the ends are trimmed. This is the exact name, and the legal suffix is still in it.</li>
+      </ol>
+      <button data-go="-1" aria-label="Previous step">‹</button>
+      <button data-play aria-label="Play">▶</button>
+      <input type="range" aria-label="Step">
+      <button data-go="1" aria-label="Next step">›</button>
+    </div>
+    <figcaption><span class="fig-n">Fig. 3</span>Each stage changes only the underlined characters; the names come from the normalizer’s unit tests.</figcaption>
+  </figure>
+  <p>Because the suffix stays, <b>ABC Health LLC</b> and <b>ABC Health Inc</b> are different exact names and can never be Confirmed against each other. The QA name <b>union general surgery.</b> loses only its period and equals the existing <b>Union General Surgery</b>.</p>
+</section>
+
+<section id="core" data-step="core">
+  <p class="ve-label caps">3 · Core</p>
+  <h2>The suffix comes off only at the end, so “PA” inside a name survives</h2>
+  <figure>
+    <div class="cases">
+      <div class="case" data-st="ok"><span class="chip ok">One off</span><h3>Trailing LLC</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="ABC Health, LLC has exact name abc health llc; the trailing llc is removed, giving the core abc health." role="img">
+          <text class="t-dim" x="8" y="22">exact</text><text class="t-mono" x="8" y="44">abc health <tspan class="strike">llc</tspan></text>
+          <text class="t-dim" x="8" y="74">core</text><text class="t-mono" x="8" y="96">abc health</text>
+          <text class="t t-st" x="8" y="120">suffix removed</text></svg></div>
+      <div class="case" data-st="ok"><span class="chip ok">Two off</span><h3>Stacked suffixes</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="ABC Health Co. Inc. has exact name abc health co inc; inc and then co are removed, giving the same core abc health." role="img">
+          <text class="t-dim" x="8" y="22">exact</text><text class="t-mono" x="8" y="44">abc health <tspan class="strike">co inc</tspan></text>
+          <text class="t-dim" x="8" y="74">core</text><text class="t-mono" x="8" y="96">abc health</text>
+          <text class="t t-st" x="8" y="120">repeats until none</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Kept</span><h3>PA at the front</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="PA Family Care keeps pa, because pa is a suffix only when it is the last word." role="img">
+          <text class="t-dim" x="8" y="22">exact</text><text class="t-mono" x="8" y="44"><tspan class="mk">pa</tspan> family care</text>
+          <text class="t-dim" x="8" y="74">core</text><text class="t-mono" x="8" y="96"><tspan class="mk">pa</tspan> family care</text>
+          <text class="t t-st" x="8" y="120">not trailing, stays</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Kept</span><h3>Suffix-only name</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Inc LLC loses llc but keeps inc, because the core never drops its last word." role="img">
+          <text class="t-dim" x="8" y="22">exact</text><text class="t-mono" x="8" y="44">inc <tspan class="strike">llc</tspan></text>
+          <text class="t-dim" x="8" y="74">core</text><text class="t-mono" x="8" y="96">inc</text>
+          <text class="t t-st" x="8" y="120">last word kept</text></svg></div>
+    </div>
+    <figcaption><span class="fig-n">Fig. 4</span>The core trims trailing suffix words one at a time and stops before the name would be empty.</figcaption>
+  </figure>
+  <p>The 13 suffix words are llc, inc, incorporated, pc, pllc, corp, corporation, co, company, ltd, lp, llp, and pa. Equal cores are <b>Probable at 100</b>, not Confirmed: in QA, the typed East Bay name matches “…Associates Inc” this way.</p>
+</section>
+
+<section id="score" data-step="score">
+  <p class="ve-label caps">4 · Score</p>
+  <h2>Similarity counts shared character pairs, and 80 is a hard floor</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 330" aria-label="QA replay. The typed core a and m health services has its spaces removed and splits into 18 character pairs. The existing core am health services splits into 15 pairs. 14 pairs are shared. Four typed pairs, created by the word and, have no partner. 200 times 14 divided by 33 is 84.8, floored to 84, which is at least 80, so the result is Probable." role="img" style="--ve-min: 823px">
+      <text class="t-dim" x="20" y="30">typed</text>
+      <text class="t-mono" x="110" y="30">A&amp;M Health Services LLC → a and m health services → aandmhealthservices</text>
+      <text class="t-dim" x="20" y="56">existing</text>
+      <text class="t-mono" x="110" y="56">AM HEALTH SERVICES LLC → am health services → amhealthservices</text>
+
+      <path class="link" d="M314 120 V170 M360 120 V170 M406 120 V170 M452 120 V170 M498 120 V170 M544 120 V170 M590 120 V170 M636 120 V170 M682 120 V170 M728 120 V170 M774 120 V170 M820 120 V170 M866 120 V170 M912 120 V170"/>
+
+      <text class="t-dim" x="20" y="110">18 pairs</text>
+      <rect class="pr-x" x="110" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="130" y="110" text-anchor="middle">aa</text>
+      <rect class="pr-x" x="156" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="176" y="110" text-anchor="middle">an</text>
+      <rect class="pr-x" x="202" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="222" y="110" text-anchor="middle">nd</text>
+      <rect class="pr-x" x="248" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="268" y="110" text-anchor="middle">dm</text>
+      <rect class="pr" x="294" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="314" y="110" text-anchor="middle">mh</text>
+      <rect class="pr" x="340" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="360" y="110" text-anchor="middle">he</text>
+      <rect class="pr" x="386" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="406" y="110" text-anchor="middle">ea</text>
+      <rect class="pr" x="432" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="452" y="110" text-anchor="middle">al</text>
+      <rect class="pr" x="478" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="498" y="110" text-anchor="middle">lt</text>
+      <rect class="pr" x="524" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="544" y="110" text-anchor="middle">th</text>
+      <rect class="pr" x="570" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="590" y="110" text-anchor="middle">hs</text>
+      <rect class="pr" x="616" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="636" y="110" text-anchor="middle">se</text>
+      <rect class="pr" x="662" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="682" y="110" text-anchor="middle">er</text>
+      <rect class="pr" x="708" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="728" y="110" text-anchor="middle">rv</text>
+      <rect class="pr" x="754" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="774" y="110" text-anchor="middle">vi</text>
+      <rect class="pr" x="800" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="820" y="110" text-anchor="middle">ic</text>
+      <rect class="pr" x="846" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="866" y="110" text-anchor="middle">ce</text>
+      <rect class="pr" x="892" y="90" width="40" height="30" rx="3"/><text class="t-mono" x="912" y="110" text-anchor="middle">es</text>
+
+      <text class="ve-tag risk" x="110" y="150">4 pairs from “and”</text>
+
+      <text class="t-dim" x="20" y="190">15 pairs</text>
+      <rect class="pr-x" x="248" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="268" y="190" text-anchor="middle">am</text>
+      <rect class="pr" x="294" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="314" y="190" text-anchor="middle">mh</text>
+      <rect class="pr" x="340" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="360" y="190" text-anchor="middle">he</text>
+      <rect class="pr" x="386" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="406" y="190" text-anchor="middle">ea</text>
+      <rect class="pr" x="432" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="452" y="190" text-anchor="middle">al</text>
+      <rect class="pr" x="478" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="498" y="190" text-anchor="middle">lt</text>
+      <rect class="pr" x="524" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="544" y="190" text-anchor="middle">th</text>
+      <rect class="pr" x="570" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="590" y="190" text-anchor="middle">hs</text>
+      <rect class="pr" x="616" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="636" y="190" text-anchor="middle">se</text>
+      <rect class="pr" x="662" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="682" y="190" text-anchor="middle">er</text>
+      <rect class="pr" x="708" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="728" y="190" text-anchor="middle">rv</text>
+      <rect class="pr" x="754" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="774" y="190" text-anchor="middle">vi</text>
+      <rect class="pr" x="800" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="820" y="190" text-anchor="middle">ic</text>
+      <rect class="pr" x="846" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="866" y="190" text-anchor="middle">ce</text>
+      <rect class="pr" x="892" y="170" width="40" height="30" rx="3"/><text class="t-mono" x="912" y="190" text-anchor="middle">es</text>
+
+      <text class="t-dim" x="20" y="246">score</text>
+      <text class="t-mono" x="110" y="246">200 × 14 shared ÷ (18 + 15) = 2800 ÷ 33 = 84.8 → <tspan class="mk">84</tspan></text>
+      <text class="t" x="110" y="274">Integer division floors the result. 84 ≥ 80, so the row is <tspan class="t-st">Probable</tspan>.</text>
+      <text class="t-dim" x="110" y="304">Skip rule: no pairs are built when 200 × min(pairs) &lt; 80 × (pairs A + pairs B).</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 5</span>QA replay: the ampersand adds four unmatched pairs, which costs 15 points but still clears 80.</figcaption>
+  </figure>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 250" aria-label="Score scale from 20 to 100. Below 80 is View all when the NPI matches, otherwise not shown. 80 to 100 is Probable. QA replay points: Harbor Light against its nearest name 25, Northstar against its nearest name 60, A&amp;M 84, East Bay 96, equal cores 100. Unit-test points: 79 rejected, 80 accepted." role="img" style="--ve-min: 823px">
+      <text class="t" x="70" y="40">below 80 · View all if same NPI, else not shown</text>
+      <text class="t" x="900" y="40" text-anchor="end">Probable</text>
+      <text class="ve-tag key" x="690" y="74" text-anchor="middle">80 · hard floor</text>
+      <path class="band band-view" d="M60 140 H690"/>
+      <path class="band band-prob" d="M690 140 H900"/>
+      <path class="tick" d="M60 132 V150 M270 132 V150 M480 132 V150 M900 132 V150"/>
+      <path class="tick-key" d="M690 82 V160"/>
+      <text class="t-dim" x="60" y="230" text-anchor="middle">20</text>
+      <text class="t-dim" x="270" y="230" text-anchor="middle">40</text>
+      <text class="t-dim" x="480" y="230" text-anchor="middle">60</text>
+      <text class="t-dim" x="690" y="230" text-anchor="middle">80</text>
+      <text class="t-dim" x="900" y="230" text-anchor="middle">100</text>
+
+      <circle class="pt-qa" cx="112" cy="140" r="6"/>
+      <text class="t-dim" x="106" y="174">Harbor Light · 25</text>
+      <circle class="pt-qa" cx="480" cy="140" r="6"/>
+      <text class="t-dim" x="480" y="174" text-anchor="middle">Northstar · 60</text>
+      <rect class="pt" x="674" y="134" width="11" height="11"/>
+      <text class="t-dim" x="672" y="196" text-anchor="end">test pair · 79 · rejected</text>
+      <rect class="pt" x="685" y="134" width="11" height="11"/>
+      <text class="t-dim" x="682" y="114" text-anchor="end">abc / abcd · 80</text>
+      <circle class="pt-qa" cx="732" cy="140" r="6"/>
+      <text class="t-dim" x="738" y="174">A&amp;M · 84</text>
+      <circle class="pt-qa" cx="858" cy="140" r="6"/>
+      <text class="t-dim" x="858" y="114" text-anchor="middle">East Bay · 96</text>
+      <circle class="pt-qa" cx="900" cy="140" r="6"/>
+      <text class="t-dim" x="900" y="196" text-anchor="end">equal cores · 100</text>
+      <circle class="pt-qa" cx="70" cy="212" r="5"/><text class="t-dim" x="82" y="217">QA replay</text>
+      <rect class="pt" x="168" y="207" width="10" height="10"/><text class="t-dim" x="184" y="217">unit test</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 6</span>A floored 79 is rejected even though it rounds to 80; Confirmed never uses this scale.</figcaption>
+  </figure>
+  <p>Spaces are removed before pairs are built, and a repeated pair counts once per copy. Two equal compact cores score 100 without counting pairs. In QA, East Bay shares 43 of 43 + 46 pairs with the “&amp;” variant, which floors to 96.</p>
+</section>
+
+<section id="class" data-step="class">
+  <p class="ve-label caps">5 · Rules</p>
+  <h2>The first matching rule wins, and a different NPI is not a third class</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 400" aria-label="Decision tree for one candidate in the same Tax ID pool. Rule 1: exact names equal, or the typed name equals the name part of the original Source System ID: Confirmed at 100. Rule 2: otherwise, cores equal or score at least 80: Probable. Rule 3: otherwise, same NPI: Different, counted in View all. Rule 4: otherwise the candidate is dropped." role="img" style="--ve-min: 823px">
+      <path class="ve-e" d="M190 70 H250"/>
+      <text class="ve-el" x="220" y="60">tests</text>
+      <path class="ve-e is-hot" d="M530 70 H700"/>
+      <text class="ve-el" x="615" y="60">yes</text>
+      <path class="ve-e" d="M390 100 V150"/>
+      <text class="ve-el r" x="400" y="130">no</text>
+      <path class="ve-e" d="M530 180 H700"/>
+      <text class="ve-el" x="615" y="170">yes</text>
+      <path class="ve-e" d="M390 210 V260"/>
+      <text class="ve-el r" x="400" y="240">no</text>
+      <path class="ve-e" d="M530 290 H700"/>
+      <text class="ve-el" x="615" y="280">yes</text>
+      <path class="ve-e is-async" d="M390 320 V364 H700"/>
+      <text class="ve-el" x="545" y="354">no · dropped</text>
+
+      <g class="ve-n"><rect class="sh" x="20" y="40" width="170" height="60" rx="6"/><text x="105" y="59">Candidate</text><text class="sub" x="105" y="81">same Tax ID pool</text></g>
+      <g class="ve-n"><rect class="sh" x="250" y="40" width="280" height="60" rx="6"/><text x="390" y="59">Exact names equal?</text><text class="sub" x="390" y="81">or original SSID name part</text></g>
+      <g class="ve-n"><rect class="sh" x="250" y="150" width="280" height="60" rx="6"/><text x="390" y="169">Cores score ≥ 80?</text><text class="sub" x="390" y="191">equal cores count as 100</text></g>
+      <g class="ve-n"><rect class="sh" x="250" y="260" width="280" height="60" rx="6"/><text x="390" y="279">Same NPI?</text><text class="sub" x="390" y="301">as the typed row</text></g>
+      <g class="ve-n is-key"><rect class="sh" x="700" y="40" width="240" height="60" rx="6"/><text x="820" y="59">Confirmed · 100</text><text class="sub" x="820" y="81">holds the row</text></g>
+      <g class="ve-n"><rect class="sh" x="700" y="150" width="240" height="60" rx="6"/><text x="820" y="169">Probable · 80–100</text><text class="sub" x="820" y="191">use it or not a duplicate</text></g>
+      <g class="ve-n"><rect class="sh" x="700" y="260" width="240" height="60" rx="6"/><text x="820" y="279">Different</text><text class="sub" x="820" y="301">counted in View all</text></g>
+      <g class="ve-n is-gone"><rect class="sh" x="700" y="340" width="240" height="48" rx="6"/><text x="820" y="364">Not a candidate</text></g>
+      <g class="ve-co" transform="translate(700 40)"><circle r="11"/><text>1</text></g>
+      <g class="ve-co" transform="translate(700 150)"><circle r="11"/><text>2</text></g>
+      <g class="ve-co" transform="translate(700 260)"><circle r="11"/><text>3</text></g>
+      <g class="ve-co" transform="translate(700 340)"><circle r="11"/><text>4</text></g>
+
+      <text class="ve-tag" x="20" y="170">NPI never changes</text>
+      <text class="ve-tag" x="20" y="192">Confirmed or Probable.</text>
+      <text class="ve-tag" x="20" y="214">It is a reason and</text>
+      <text class="ve-tag" x="20" y="236">the first sort key.</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 7</span>Rules run in order for each candidate, and the first “yes” decides its class.</figcaption>
+  </figure>
+  <p>The Source System ID rule only applies when the stored value starts with the same 9-digit Tax ID and a hyphen. A hit is Confirmed even after a rename, and the card says “Same name as originally registered”. Results sort by same NPI first, then score, then Active before Pending before Terminated.</p>
+</section>
+
+<section id="cases" data-step="cases">
+  <p class="ve-label caps">6 · QA replay</p>
+  <h2>Seven real QA names land on four different screen outcomes</h2>
+  <figure>
+    <div class="cases">
+      <div class="case" data-st="risk"><span class="chip risk">Confirmed</span><h3>Reusable exact</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed union general surgery. matches the existing Union General Surgery exactly after cleaning: Confirmed, Use this group available." role="img">
+          <text class="t" x="8" y="18">union general surgery<tspan class="mk">.</tspan></text>
+          <text class="t-dim" x="8" y="54">Union General Surgery</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="200" cy="92" r="6"/><text class="t-dim" x="210" y="97">100</text>
+          <text class="t t-st" x="8" y="120">Confirmed · reusable</text></svg></div>
+      <div class="case" data-st="risk"><span class="chip risk">Confirmed ×2</span><h3>Punctuation exact</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed Biometrics, Inc. matches two existing groups, Biometrics, Inc and Biometrics, Inc., which clean to the same exact name: two Confirmed cards, both reusable." role="img">
+          <text class="t" x="8" y="18">Biometrics, Inc<tspan class="mk">.</tspan></text>
+          <text class="t-dim" x="8" y="54">Biometrics, Inc</text>
+          <text class="t-dim" x="8" y="70">Biometrics, Inc.</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="200" cy="92" r="6"/><text class="t-dim" x="210" y="97">100</text>
+          <text class="t t-st" x="8" y="120">both clean to one name</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Probable ×2</span><h3>Fuzzy</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed East Bay Pediatric Adolescent Medicine Associates. Two Probable cards: the same name plus Inc, equal cores at 100, and the ampersand variant at 96." role="img">
+          <text class="t" x="8" y="18">East Bay Pediatric Adolescent</text>
+          <text class="t" x="8" y="34">Medicine Associates</text>
+          <text class="t-dim" x="8" y="54">… Associates <tspan class="mk">Inc</tspan> · 100</text>
+          <text class="t-dim" x="8" y="70">… Pediatric <tspan class="mk">&amp;</tspan> Adolescent … · 96</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="192" cy="92" r="5"/><circle class="pt-qa" cx="200" cy="92" r="5"/><text class="t-dim" x="210" y="97">96</text>
+          <text class="t t-st" x="8" y="120">Probable · choose</text></svg></div>
+      <div class="case" data-st="ok"><span class="chip ok">View all 2</span><h3>Nothing similar</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed Harbor Light Pediatrics LLC under the same Tax ID and NPI. The nearest name scores 25, so there are no cards; two groups are listed under View all." role="img">
+          <text class="t" x="8" y="18">Harbor Light Pediatrics LLC</text>
+          <text class="t-dim" x="8" y="54">nearest: East Bay … Inc</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="56" cy="92" r="6"/><text class="t-dim" x="210" y="97">25</text>
+          <text class="t t-st" x="8" y="120">no card · View all 2</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Probable</span><h3>Excluded twin</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed A&amp;M Health Services LLC. Its exact twin is an error record and is never in the pool. The remaining group, AM HEALTH SERVICES LLC, scores 84: Probable." role="img">
+          <text class="t" x="8" y="18">A&amp;M Health Services LLC</text>
+          <text class="t-dim strike" x="8" y="54">A&amp;M Health Services LLC</text>
+          <text class="t-dim" x="8" y="70">AM HEALTH SERVICES LLC</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="169" cy="92" r="6"/><text class="t-dim" x="210" y="97">84</text>
+          <text class="t t-st" x="8" y="120">error twin skipped</text></svg></div>
+      <div class="case" data-st="risk"><span class="chip risk">Confirmed</span><h3>Formerly unavailable</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed Incrementum Counseling matches the existing Incrementum Counseling exactly: Confirmed. On 5 November it was terminated and not reusable; on the 10 November replay it is reusable with the same NPI." role="img">
+          <text class="t" x="8" y="18">Incrementum Counseling</text>
+          <text class="t-dim" x="8" y="54">Incrementum Counseling</text>
+          <text class="t-dim" x="8" y="70">5 Nov: terminated · 10 Nov: active</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="200" cy="92" r="6"/><text class="t-dim" x="210" y="97">100</text>
+          <text class="t t-st" x="8" y="120">Confirmed · now reusable</text></svg></div>
+      <div class="case" data-st="ok"><span class="chip ok">View all 28</span><h3>View all at scale</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Typed Northstar Family Medicine LLC. The nearest of 28 same-NPI groups scores 60, so there are no cards; View all lists 25, then Load more shows 3." role="img">
+          <text class="t" x="8" y="18">Northstar Family Medicine LLC</text>
+          <text class="t-dim" x="8" y="54">nearest: PSHCMG Family</text>
+          <text class="t-dim" x="8" y="70">Medicine Enola</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="123" cy="92" r="6"/><text class="t-dim" x="210" y="97">60</text>
+          <text class="t t-st" x="8" y="120">no card · 25 + 3</text></svg></div>
+    </div>
+    <figcaption><span class="fig-n">Fig. 8</span>QA replay, 10 Nov 2026: same layout in every card; the track tick is the 80 line and the dot is the best score.</figcaption>
+  </figure>
+  <p>Each name was sent through the deployed match service in QA on 10 Nov 2026. Two outcomes changed since the 5 Nov archive: A&amp;M now scores <b>84, Probable</b>, not “just under the line”, and Incrementum is <b>active and reusable</b>. Identifiers stay off this page.</p>
+</section>
+
+<section id="card" data-step="card">
+  <p class="ve-label caps">7 · Cards</p>
+  <h2>The card says why, and a Confirmed match may still be unavailable</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 360" aria-label="Three simplified panel cards. A reusable Confirmed card for Union General Surgery with reasons Same Tax ID, Same legal name after normalization, Same NPI, and buttons Use this group and Compare. A Probable card at 96 percent with reasons and buttons Use this group, Compare, and Not a duplicate. An illustrative unavailable Confirmed card marked Terminated, with the reason Terminated, not available for new requests, and no Use button." role="img" style="--ve-min: 823px">
+      <text class="t t-st" x="10" y="26" style="--st: var(--risk)">This group already exists</text>
+      <rect class="card-box" x="10" y="40" width="300" height="310" rx="6" style="--st: var(--risk)"/>
+      <text class="t t-st" x="26" y="68" style="--st: var(--risk)">CONFIRMED</text>
+      <text class="t" x="26" y="92">Union General Surgery</text>
+      <text class="t-dim" x="26" y="124">Why it matched</text>
+      <text class="t-dim" x="26" y="148">· Same Tax ID</text>
+      <text class="t-dim" x="26" y="170">· Same legal name after normalization</text>
+      <text class="t-dim" x="26" y="192">· Same NPI</text>
+      <rect class="btn" x="26" y="214" width="130" height="30" rx="4"/><text class="t" x="91" y="234" text-anchor="middle">Use this group</text>
+      <rect class="btn" x="166" y="214" width="90" height="30" rx="4"/><text class="t" x="211" y="234" text-anchor="middle">Compare</text>
+      <text class="t-dim" x="26" y="300">QA replay</text>
+      <text class="t-dim" x="26" y="324">Row held until the group is used</text>
+
+      <text class="t t-st" x="330" y="26" style="--st: var(--warn)">This may be an existing group</text>
+      <rect class="card-box dashed" x="330" y="40" width="300" height="310" rx="6" style="--st: var(--warn)"/>
+      <text class="t t-st" x="346" y="68" style="--st: var(--warn)">PROBABLE · 96%</text>
+      <text class="t" x="346" y="92">East Bay Pediatric &amp; Adolescent</text>
+      <text class="t" x="346" y="110">Medicine Associates Inc</text>
+      <text class="t-dim" x="346" y="136">Why it matched</text>
+      <text class="t-dim" x="346" y="158">· Same Tax ID</text>
+      <text class="t-dim" x="346" y="180">· Name is 96% similar</text>
+      <text class="t-dim" x="346" y="202">· Same NPI</text>
+      <rect class="btn" x="346" y="214" width="130" height="30" rx="4"/><text class="t" x="411" y="234" text-anchor="middle">Use this group</text>
+      <rect class="btn" x="486" y="214" width="90" height="30" rx="4"/><text class="t" x="531" y="234" text-anchor="middle">Compare</text>
+      <rect class="btn" x="346" y="254" width="140" height="30" rx="4"/><text class="t" x="416" y="274" text-anchor="middle">Not a duplicate</text>
+      <text class="t-dim" x="346" y="300">QA replay</text>
+      <text class="t-dim" x="346" y="324">Up to 5 Probable cards per row</text>
+
+      <text class="t t-st" x="650" y="26" style="--st: var(--risk)">Exists · can’t be used for a new request</text>
+      <rect class="card-box dotted" x="650" y="40" width="300" height="310" rx="6" style="--st: var(--risk)"/>
+      <text class="t t-st" x="666" y="68" style="--st: var(--risk)">CONFIRMED · Terminated</text>
+      <text class="t" x="666" y="92">(illustrative group)</text>
+      <text class="t-dim" x="666" y="124">Why it matched</text>
+      <text class="t-dim" x="666" y="148">· Same Tax ID</text>
+      <text class="t-dim" x="666" y="170">· Same legal name after normalization</text>
+      <text class="t-dim" x="666" y="192">· NPI differs</text>
+      <rect class="btn-x" x="666" y="214" width="130" height="30" rx="4"/><text class="ve-x" x="731" y="235">✕</text>
+      <rect class="btn" x="806" y="214" width="90" height="30" rx="4"/><text class="t" x="851" y="234" text-anchor="middle">Compare</text>
+      <text class="t t-st" x="666" y="270" style="--st: var(--risk)">Terminated – not available</text>
+      <text class="t t-st" x="666" y="288" style="--st: var(--risk)">for new requests</text>
+      <text class="t-dim" x="666" y="324">Row held · no Use button</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 9</span>Frame style carries the class: solid is reusable Confirmed, dashed is Probable, dotted is an unavailable Confirmed that still holds the row.</figcaption>
+  </figure>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 200" aria-label="QA replay for Northstar Family Medicine LLC. View all 28 groups with this Tax ID and NPI opens a list sorted by name score. The first page shows 25 rows. Load more adds the last 3. 25 plus 3 equals 28." role="img" style="--ve-min: 823px">
+      <text class="t" x="30" y="28">View all 28 groups with this Tax ID and NPI</text>
+      <g class="ve-dim"><path class="ext" d="M30 50 V70 M726 50 V70"/><path class="ln" d="M30 64 H726 M26 68 l8 -8 M722 68 l8 -8"/><text x="378" y="58">first page · 25</text></g>
+      <g class="ve-dim"><path class="ext" d="M872 50 V70 M952 50 V70"/><path class="ln" d="M872 64 H952 M868 68 l8 -8 M948 68 l8 -8"/><text x="912" y="58">+ 3</text></g>
+      <rect class="ve-slot is-on" x="30" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="58" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="86" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="114" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="142" y="80" width="24" height="60"/>
+      <rect class="ve-slot is-on" x="170" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="198" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="226" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="254" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="282" y="80" width="24" height="60"/>
+      <rect class="ve-slot is-on" x="310" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="338" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="366" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="394" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="422" y="80" width="24" height="60"/>
+      <rect class="ve-slot is-on" x="450" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="478" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="506" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="534" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="562" y="80" width="24" height="60"/>
+      <rect class="ve-slot is-on" x="590" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="618" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="646" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="674" y="80" width="24" height="60"/><rect class="ve-slot is-on" x="702" y="80" width="24" height="60"/>
+      <rect class="btn" x="742" y="95" width="116" height="30" rx="4"/><text class="t" x="800" y="115" text-anchor="middle">Load more</text>
+      <rect class="ve-slot" x="872" y="80" width="24" height="60"/><rect class="ve-slot" x="900" y="80" width="24" height="60"/><rect class="ve-slot" x="928" y="80" width="24" height="60"/>
+      <text class="t-dim" x="30" y="168">sorted by name score · first row 60%</text>
+      <text class="t-dim" x="952" y="168" text-anchor="end">second page starts at 22%</text>
+      <text class="t-dim" x="30" y="192">No five-card cap here: the list pages until every same-NPI group is shown.</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 10</span>QA replay: View all for Northstar returns 25 rows, then 3 more on Load more, for all 28.</figcaption>
+  </figure>
+  <p>A reusable Confirmed has no override: the row stays held until the specialist uses the group. “Not a duplicate” needs a reason, and “Other” needs a comment. If the check itself fails, the row is not held and the panel says it will be checked again at submit. The unavailable card is illustrative.</p>
+  <div class="note">
+    <p><span class="chip warn">Not wired yet</span> The panel, service, and submit guard are deployed in QA. On 10 Nov 2026 the active PAR form (version 118) and its active submit procedure (version 31) reference none of them, so specialists do not see this panel yet.</p>
+  </div>
+</section>
+
+<section id="drift" data-step="drift">
+  <p class="ve-label caps">8 · Drift</p>
+  <h2>The design doc still says 85% and a Related class; the code does not</h2>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 300" aria-label="Comparison of three layers. Similarity cut: original design 85 percent, developer spec 85 percent hard-coded, built class 80. Classes: design has Confirmed, Probable, Related, Insufficient; spec has Confirmed, Probable, Different; built has Confirmed, Probable, Different, or dropped. Below the cut: design shows Related for any same Tax ID; spec and built show Different only with the same NPI, otherwise nothing." role="img" style="--ve-min: 823px">
+      <text class="t" x="330" y="30" text-anchor="middle">Original design</text>
+      <text class="t-dim" x="330" y="50" text-anchor="middle">not shipped</text>
+      <text class="t" x="580" y="30" text-anchor="middle">Developer POC spec</text>
+      <text class="t-dim" x="580" y="50" text-anchor="middle">background</text>
+      <text class="t t-st" x="830" y="30" text-anchor="middle">Built class</text>
+      <text class="t-dim" x="830" y="50" text-anchor="middle">read 10 Nov 2026</text>
+
+      <text class="t" x="20" y="96">Similarity cut</text>
+      <rect class="card-box dashed" x="210" y="70" width="240" height="44" rx="4"/><text class="t" x="330" y="97" text-anchor="middle">85%</text>
+      <rect class="card-box dotted" x="460" y="70" width="240" height="44" rx="4"/><text class="t" x="580" y="97" text-anchor="middle">85% hard-coded</text>
+      <rect class="card-box" x="710" y="70" width="240" height="44" rx="4" style="--st: var(--accent)"/><text class="t t-st" x="830" y="97" text-anchor="middle">80</text>
+
+      <text class="t" x="20" y="160">Classes</text>
+      <rect class="card-box dashed" x="210" y="128" width="240" height="60" rx="4"/><text class="t" x="330" y="153" text-anchor="middle">Confirmed · Probable</text><text class="t" x="330" y="175" text-anchor="middle">Related · Insufficient</text>
+      <rect class="card-box dotted" x="460" y="128" width="240" height="60" rx="4"/><text class="t" x="580" y="153" text-anchor="middle">Confirmed · Probable</text><text class="t" x="580" y="175" text-anchor="middle">Different</text>
+      <rect class="card-box" x="710" y="128" width="240" height="60" rx="4" style="--st: var(--accent)"/><text class="t" x="830" y="153" text-anchor="middle">Confirmed · Probable</text><text class="t" x="830" y="175" text-anchor="middle">Different · or dropped</text>
+
+      <text class="t" x="20" y="234">Below the cut</text>
+      <rect class="card-box dashed" x="210" y="202" width="240" height="60" rx="4"/><text class="t" x="330" y="227" text-anchor="middle">Related for any</text><text class="t" x="330" y="249" text-anchor="middle">same Tax ID</text>
+      <rect class="card-box dotted" x="460" y="202" width="240" height="60" rx="4"/><text class="t" x="580" y="227" text-anchor="middle">Different only with</text><text class="t" x="580" y="249" text-anchor="middle">same Tax ID + NPI</text>
+      <rect class="card-box" x="710" y="202" width="240" height="60" rx="4" style="--st: var(--accent)"/><text class="t" x="830" y="227" text-anchor="middle">Different if same NPI</text><text class="t" x="830" y="249" text-anchor="middle">else not shown</text>
+      <text class="t-dim" x="210" y="290">Dashed: proposed, not built · dotted: POC spec · solid: what the class does</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 11</span>Read the solid column for current behavior; the 85% cut never shipped.</figcaption>
+  </figure>
+  <p>The design also proposed match-weight metadata and a decision record. Neither exists, and the spec excluded both. The design’s Insufficient “check the Tax ID” card and any cross-Tax-ID name search are not part of this algorithm. The <a href="practice-location-duplicate-check.html">Practice Location Duplicate Check</a> also uses 80%, but on street names after an NPI and house-number gate.</p>
+</section>
+
+<section id="next">
+  <p class="ve-label caps">9 · Next steps</p>
+  <h2>Six changes to the core would remove most false Probables and missed matches</h2>
+  <p>An audit on 10 Nov 2026 found no defects. The length pre-filter is exact: it skips only pairs that cannot reach 80. Confirmed stays strict, because fuzzy scoring can only produce Probable. The gaps are in what the core treats as the same. Every candidate already shares the Tax ID, so sister practices look alike, and one differing word barely moves the score. Abbreviations, accents and “dba” names push real duplicates below 80.</p>
+  <figure>
+    <div class="cases">
+      <div class="case" data-st="risk"><span class="chip risk">False Probable</span><h3>Only the number differs</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Riverside Pediatrics Group 1 against Riverside Pediatrics Group 2 scores 95, so two different groups are shown as Probable." role="img">
+          <text class="t" x="8" y="18">Riverside Pediatrics Group <tspan class="mk">1</tspan></text>
+          <text class="t-dim" x="8" y="54">Riverside Pediatrics Group <tspan class="mk">2</tspan></text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="190" cy="92" r="6"/><text class="t-dim" x="210" y="97">95</text>
+          <text class="t t-st" x="8" y="120">Probable · different group</text></svg></div>
+      <div class="case" data-st="risk"><span class="chip risk">False Probable</span><h3>Region word differs</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="North Bay Pediatric Associates against South Bay Pediatric Associates scores 88: Probable." role="img">
+          <text class="t" x="8" y="18"><tspan class="mk">North</tspan> Bay Pediatric Associates</text>
+          <text class="t-dim" x="8" y="54"><tspan class="mk">South</tspan> Bay Pediatric Associates</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="177" cy="92" r="6"/><text class="t-dim" x="210" y="97">88</text>
+          <text class="t t-st" x="8" y="120">Probable · different group</text></svg></div>
+      <div class="case" data-st="risk"><span class="chip risk">False Probable</span><h3>Specialty differs</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Valley Medicine Radiology against Valley Medicine Cardiology scores 84: Probable." role="img">
+          <text class="t" x="8" y="18">Valley Medicine <tspan class="mk">Radi</tspan>ology</text>
+          <text class="t-dim" x="8" y="54">Valley Medicine <tspan class="mk">Cardi</tspan>ology</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="170" cy="92" r="6"/><text class="t-dim" x="210" y="97">84</text>
+          <text class="t t-st" x="8" y="120">Probable · different group</text></svg></div>
+      <div class="case" data-st="warn"><span class="chip warn">Ambiguous</span><h3>One letter differs</h3>
+        <svg class="ve-mini" viewBox="0 0 240 128" aria-label="Smith Orthopedics against Smyth Orthopedics scores 86. It may be a typo or a different surname, so Probable is right but the card should say which letters differ." role="img">
+          <text class="t" x="8" y="18">Sm<tspan class="mk">i</tspan>th Orthopedics</text>
+          <text class="t-dim" x="8" y="54">Sm<tspan class="mk">y</tspan>th Orthopedics</text>
+          <path class="track" d="M8 92 H200"/><path class="tick-key" d="M162 84 V100"/><circle class="pt-qa" cx="173" cy="92" r="6"/><text class="t-dim" x="210" y="97">86</text>
+          <text class="t t-st" x="8" y="120">typo or surname?</text></svg></div>
+    </div>
+    <figcaption><span class="fig-n">Fig. 12</span>Illustrative names: one distinctive word or digit is a small share of the character pairs, so sister practices clear 80.</figcaption>
+  </figure>
+  <figure>
+    <div class="ve-table"><table aria-label="Seven illustrative name pairs that are the same group but miss: typed name, existing name, score, and cause. Four score below 80 and are not shown. Three score 90 to 93 and are Probable when their cores should be equal.">
+      <thead><tr><th>Typed</th><th>Existing</th><th class="num">Score</th><th>Cause</th></tr></thead>
+      <tbody>
+        <tr><td>Univ Physicians Ctr<small>core: univ physicians ctr</small></td><td>University Physicians Center<small>core: university physicians center</small></td><td class="num">63</td><td><span class="chip warn">Missed</span> Abbreviations are not expanded</td></tr>
+        <tr><td>Northeast Ortho Assoc<small>core: northeast ortho assoc</small></td><td>Northeast Orthopedic Associates<small>core: northeast orthopedic associates</small></td><td class="num">73</td><td><span class="chip warn">Missed</span> Abbreviations are not expanded</td></tr>
+        <tr><td>Clínica José<small>core: clínica josé</small></td><td>Clinica Jose<small>core: clinica jose</small></td><td class="num">70</td><td><span class="chip warn">Missed</span> The core keeps accented letters</td></tr>
+        <tr><td>Riverside Health LLC dba Sunrise Pediatrics<small>core: riverside health llc dba sunrise pediatrics</small></td><td>Riverside Health LLC<small>core: riverside health</small></td><td class="num">54</td><td><span class="chip warn">Missed</span> “dba” is not handled, so the trade name is scored as part of the legal name</td></tr>
+        <tr><td>Riverside Health, P.C.<small>core: riverside health</small></td><td>Riverside Health, A Professional Corporation<small>core: riverside health a professional</small></td><td class="num">68</td><td><span class="chip warn">Missed</span> The long-form suffix is not in the list; only “corporation” comes off</td></tr>
+        <tr><td>Riverside Health P. C. · L. L. C.<small>core: riverside health p c · l l c</small></td><td>Riverside Health<small>core: riverside health</small></td><td class="num">93 · 90</td><td><span class="chip warn">Not stripped</span> Spaced letters are not seen as suffix words, so the cores are not equal</td></tr>
+        <tr><td>Riverside Health S.C. · LC · MD PA<small>core: riverside health sc · lc · md</small></td><td>Riverside Health<small>core: riverside health</small></td><td class="num">93</td><td><span class="chip warn">Not stripped</span> sc, lc and md are missing from the suffix list; pa comes off, then md stops it</td></tr>
+      </tbody>
+    </table></div>
+    <figcaption><span class="fig-n">Fig. 13</span>Illustrative names: the same group spelled another way falls below 80, or stays Probable when its core should be equal.</figcaption>
+  </figure>
+  <figure>
+    <div class="frame"><svg class="ve-svg" viewBox="0 0 960 330" aria-label="Before and after a richer core. Univ Physicians Ctr moves from 63 to 100. Clínica José from 70 to 100. Northeast Ortho Assoc from 73 to 100. St. Mary's Clinic against Saint Marys Clinic from 81 to 100. A&amp;M Health Services from 84 to 100. The Pediatric Group from 89 to 100. East Bay with an ampersand from 96 to 100. The 80 line is marked." role="img" style="--ve-min: 823px">
+      <path class="tick-key" d="M690 30 V290"/>
+      <text class="ve-tag key" x="690" y="20" text-anchor="middle">80 · hard floor</text>
+      <text class="t-dim" x="20" y="64">Univ Physicians Ctr</text>
+      <path class="ve-e is-hot" d="M512 60 H890"/><circle class="pt" cx="512" cy="60" r="6"/><text class="t-dim" x="498" y="65" text-anchor="end">63</text>
+      <text class="t-dim" x="20" y="100">Clínica José</text>
+      <path class="ve-e is-hot" d="M585 96 H890"/><circle class="pt" cx="585" cy="96" r="6"/><text class="t-dim" x="571" y="101" text-anchor="end">70</text>
+      <text class="t-dim" x="20" y="136">Northeast Ortho Assoc</text>
+      <path class="ve-e is-hot" d="M617 132 H890"/><circle class="pt" cx="617" cy="132" r="6"/><text class="t-dim" x="603" y="137" text-anchor="end">73</text>
+      <text class="t-dim" x="20" y="172">St. Mary’s / Saint Marys</text>
+      <path class="ve-e is-hot" d="M701 168 H890"/><circle class="pt" cx="701" cy="168" r="6"/><text class="t-dim" x="687" y="173" text-anchor="end">81</text>
+      <text class="t-dim" x="20" y="208">A&amp;M Health Services · QA</text>
+      <path class="ve-e is-hot" d="M732 204 H890"/><circle class="pt" cx="732" cy="204" r="6"/><text class="t-dim" x="718" y="209" text-anchor="end">84</text>
+      <text class="t-dim" x="20" y="244">The Pediatric Group</text>
+      <path class="ve-e is-hot" d="M785 240 H890"/><circle class="pt" cx="785" cy="240" r="6"/><text class="t-dim" x="771" y="245" text-anchor="end">89</text>
+      <text class="t-dim" x="20" y="280">East Bay with “&amp;” · QA</text>
+      <path class="ve-e is-hot" d="M858 276 H890"/><circle class="pt" cx="858" cy="276" r="6"/><text class="t-dim" x="844" y="281" text-anchor="end">96</text>
+      <text class="t t-st" x="912" y="172">100</text>
+      <text class="t-dim" x="20" y="316">Open circle: score today · arrowhead: equal cores after changes 2 and 3 · scale 20 to 100 as in Fig. 6</text>
+    </svg></div>
+    <figcaption><span class="fig-n">Fig. 14</span>A richer core turns seven near-misses into equal cores; they stay Probable, never Confirmed.</figcaption>
+  </figure>
+  <div class="ve-table"><table>
+    <thead><tr><th>#</th><th>Change</th><th>Where</th><th>Fixes</th><th>Risk</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td><b>Number veto.</b> If both names contain digits and the digits differ, return no score.</td><td><code>scoreIfSimilar</code></td><td>Group 1 vs Group 2, Suite 100 vs 200</td><td><span class="chip ok">Low</span></td></tr>
+      <tr><td class="num">2</td><td><b>Richer core.</b> Fold accents, drop <code>and</code> and a leading <code>the</code>, join spaced single letters (<code>p c</code> → <code>pc</code>), and expand a short abbreviation list: st, ctr, assoc, univ, ortho, med, grp, svcs, hosp.</td><td><code>normalizeCoreName</code> only; the exact name stays as it is</td><td>Fig. 13 abbreviations, accents, spaced suffix; Fig. 14</td><td><span class="chip warn">Medium</span><small>“st” may mean street; apply it only as a first word</small></td></tr>
+      <tr><td class="num">3</td><td><b>More suffix words.</b> lc, sc, plc, psc, ps, apc, lllp, limited, chartered, chtd, and the phrases “a professional corporation” and “professional association”.</td><td><code>LEGAL_SUFFIXES</code></td><td>Long-form and missing suffixes</td><td><span class="chip ok">Low</span></td></tr>
+      <tr><td class="num">4</td><td><b>Trade names.</b> Split on <code>dba</code>, <code>d b a</code> or “doing business as”, score each side, and keep the best. Test each side for the exact name too.</td><td><code>classifyCandidate</code></td><td>Trade-name case</td><td><span class="chip warn">Medium</span><small>can add Confirmed hits</small></td></tr>
+      <tr><td class="num">5</td><td><b>“Differs by” hint.</b> When exactly one distinctive word differs, show it on the card, for example “North → South”.</td><td><code>prmSimilarRecordsPanel</code> and the match response</td><td>Fig. 12 region, specialty and one-letter cases</td><td><span class="chip ok">Low</span><small>does not change the score</small></td></tr>
+      <tr><td class="num">6</td><td><b>Regression tests.</b> One assertion per case in Fig. 12–14, so a rule change shows as a score change.</td><td><code>PRM_DuplicateMatchNormalizerTest</code></td><td>Guards changes 1–5</td><td><span class="chip ok">Low</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Two product decisions remain. First, equal cores with different suffixes, such as LLC against Inc, are Probable at 100 today; should they be Confirmed? Second, the 80 floor: the recommendation is to keep it, because changes 1 and 2 fix more than moving it either way. Scores in this section come from a Python port of the Apex logic, run 10 Nov 2026, and need re-checking in Apex.</p>
+</section>
+
+<section class="sources" aria-label="Sources">
+  <p class="ve-label caps">Sources</p>
+  <p><code>IBXQA/force-app/main/default/classes/PRM_DuplicateMatchNormalizer.cls</code> and <code>PRM_DuplicateMatchNormalizerTest.cls</code> (read 10 Nov 2026) — cleaning, suffixes, Dice score, 80 threshold, unit-test names and scores.</p>
+  <p><code>IBXQA/force-app/main/default/classes/PRM_DuplicateMatchService.cls</code> and <code>PRM_DuplicateMatchServiceTest.cls</code> (10 Nov 2026) — rules, reasons, sort order, five-card cap, 25-row pages, not-reusable reasons.</p>
+  <p><code>IBXQA/force-app/main/default/lwc/prmSimilarRecordsPanel/</code> (10 Nov 2026) — card wording and the fail-open error message.</p>
+  <p>QA replay through the deployed service, 10 Nov 2026, inputs from <code>IBXQA/requirements/SOQL/2026-11-05_DuplicateGroupCheckDemoExamples.md</code>. Activation check: <code>IBXQA/requirements/SOQL/2026-11-10_DuplicateGroupExplainerActivationCheck.md</code>.</p>
+  <p>Population counts: <code>IBXQA/requirements/SOQL/2026-11-04_DuplicateGroupCheckDesign.md</code> (QA sandbox, 4 Nov 2026). Background: <code>Duplicate_Group_Check_Solution_Design.md</code> and <code>Duplicate_Group_Check_POC_Developer_Spec.md</code>.</p>
+  <p>Next steps (10 Nov 2026): audit of the two classes above, with scores from a Python port of <code>normalizeCoreName</code> and <code>calculateDice</code>; not yet re-run in Apex. All names in Fig. 12 and 13 and five of the seven in Fig. 14 are illustrative; A&amp;M and East Bay are QA replay names.</p>
+  <p>Group names and scores are real QA replay results unless marked; the unavailable card and the cleaning examples are illustrative or unit-test names.</p>
+</section>
+</main>
+<script data-ve-kit>
+// Reader replies, shared by kit pages and plan pages: the note popover, the selection buttons, and sending one reply
+// to the agent. Kit pages turn on page replies with veReply.page(); plan.js builds its own response on the same parts.
+// Nothing shows until the reader selects words or clicks a figure part, and nothing prints.
+window.veReply ??= (() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const h = (tag, attrs = {}, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null && v !== false) k.startsWith("on") ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v === true ? "" : v);
+    el.append(...kids.flat().filter((k) => k != null && k !== false));
+    return el;
+  };
+  document.head.append(h("style", { "data-ve-reply": "" }, `
+.ve-bar { position: fixed; right: var(--s-5); bottom: calc(var(--s-5) + env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; gap: var(--s-2); }
+.ve-bar button { padding: var(--s-3) var(--s-4); box-shadow: 0 8px 24px var(--lift); }
+.ve-bar .respond { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.ve-bar .respond .n { margin-left: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-1); background: var(--accent); color: var(--bg); }
+dialog.ve-respond { margin: auto; width: min(46rem, 94vw); max-height: 88vh; padding: 0; color: var(--text); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); box-shadow: 0 24px 64px var(--lift); }
+dialog.ve-respond::backdrop { background: rgb(5 10 16 / .55); }
+.r-wrap { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: 88vh; }
+.r-head, .r-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-5); }
+.r-head { border-bottom: 1px solid var(--border); } .r-foot { border-top: 1px solid var(--border); }
+.r-head h2 { font-size: var(--t-lead); margin-right: auto; }
+.r-body { overflow: auto; padding: var(--s-4) var(--s-5); display: grid; gap: var(--s-5); align-content: start; }
+.r-sec { display: grid; gap: var(--s-2); }
+.r-row { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: baseline; width: 100%; text-align: left; font: var(--t-small)/1.4 var(--font-body); padding: var(--s-2) var(--s-3); background: var(--bg); border: 1px solid var(--border); }
+.r-row .k { font: 600 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.r-row small { display: block; color: var(--text-dim); font-size: var(--t-label); font-family: var(--font-mono); }
+.r-row .st { font: 600 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.r-row .acts { display: flex; gap: var(--s-2); }
+.r-md { font: var(--t-label)/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-1); padding: var(--s-3) var(--s-4); max-height: 18rem; overflow: auto; color: var(--text-dim); }
+.r-foot .sp { flex: 1; }
+.r-foot .primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.r-foot .danger { color: var(--risk); }
+.ve-pop { position: absolute; z-index: 30; width: min(22rem, 92vw); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); box-shadow: 0 12px 32px var(--lift); padding: var(--s-3); display: grid; gap: var(--s-2); }
+.ve-pop .ref { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.ve-pop q { font-size: var(--t-small); color: var(--text); }
+.ve-pop textarea, .r-row textarea { width: 100%; min-height: 5rem; resize: vertical; font: var(--t-small)/1.5 var(--font-body); color: var(--text); background: var(--bg); border: 1px solid var(--border-bright); border-radius: var(--r-1); padding: var(--s-2) var(--s-3); }
+.ve-pop .row { display: flex; gap: var(--s-2); justify-content: flex-end; }
+.ve-sel { position: absolute; z-index: 30; font-size: var(--t-label); padding: var(--s-1) var(--s-2); box-shadow: 0 6px 18px var(--lift); }
+div.ve-sel { display: flex; gap: var(--s-1); padding: 0; box-shadow: none; } div.ve-sel button { font-size: var(--t-label); padding: var(--s-1) var(--s-2); box-shadow: 0 6px 18px var(--lift); }
+.ve-toast { position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--bg); font: 600 var(--t-small) var(--font-mono); padding: var(--s-2) var(--s-4); border-radius: var(--r-1); }
+@media (max-width: 40rem) { .ve-bar { left: var(--s-4); right: var(--s-4); } .ve-bar button { flex: 1; } }
+@media print { .ve-bar, .ve-sel, .ve-pop, .ve-toast, dialog.ve-respond { display: none !important; } }
+`));
+
+  const toast = (msg) => { const t = h("div", { class: "ve-toast", role: "status" }, msg); document.body.append(t); setTimeout(() => t.remove(), 1800); };
+  // only a page Pi opened in Glimpse has someone listening; anywhere else the reply is copied
+  const canSend = () => !!$("[data-send-back]") && typeof window.glimpse?.send === "function";
+  async function deliver(msg) {
+    if (canSend()) { window.glimpse.send({ type: "visual-explainer:response", ...msg }); toast("Sent to the agent"); return "sent"; }
+    try { await navigator.clipboard.writeText(msg.markdown); } catch {
+      const ta = h("textarea"); ta.value = msg.markdown; document.body.append(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { /* reported below */ }
+      ta.remove();
+      // nothing reached the clipboard: say so, and keep what the reader wrote
+      if (!ok) { toast("Copy failed. Select the text above and copy it"); return "failed"; }
+    }
+    toast("Copied. Paste it to the agent.");
+    return "copied";
+  }
+
+  /* one note popover at a time: a comment, or a question for the agent */
+  let pop = null;
+  const closePop = () => { pop?.remove(); pop = null; };
+  function note({ rect, ref, quote, ask, onSave }) {
+    closePop();
+    const ta = h("textarea", { "aria-label": ask ? "Question" : "Comment", placeholder: ask ? "Question for the agent…" : "Comment for the agent…" });
+    const saveIt = () => { const text = ta.value.trim(); closePop(); onSave(text); };
+    pop = h("div", { class: "ve-pop", role: "dialog", "aria-label": ask ? "Ask a question" : "Add a comment" },
+      h("p", { class: "ref" }, ref), quote ? h("q", {}, quote) : null, ta,
+      h("p", { class: "row" }, h("button", { type: "button", onclick: closePop }, "Cancel"), h("button", { type: "button", onclick: saveIt }, "Save")));
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveIt(); if (e.key === "Escape") closePop(); });
+    document.body.append(pop);
+    pop.style.left = `${Math.max(8, Math.min(rect.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8))}px`;
+    pop.style.top = `${rect.bottom + scrollY + 8}px`;
+    ta.focus({ preventScroll: true });
+  }
+  document.addEventListener("pointerdown", (e) => { if (pop && !pop.contains(e.target)) closePop(); }, true);
+
+  /* the reply dialog: what the reader made, the markdown that goes back, and Send to agent (or Copy) */
+  let dialog = null;
+  const close = () => dialog?.close();
+  const isOpen = () => !!pop || !!dialog?.open;
+  function sheet({ title, copy, body, md, foot, send }) {
+    closePop();
+    dialog ??= document.body.appendChild(h("dialog", { class: "ve-respond", "aria-labelledby": "ve-r-title" }));
+    const back = canSend();
+    const btn = h("button", { type: "button", class: "primary", onclick: send }, back ? "Send to agent" : copy);
+    dialog.replaceChildren(h("div", { class: "r-wrap" },
+      h("header", { class: "r-head" }, h("h2", { id: "ve-r-title" }, title), h("button", { type: "button", onclick: close }, "Close")),
+      h("div", { class: "r-body" }, body, h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, back ? "Sent to the agent" : "Paste this to the agent"), md)),
+      h("footer", { class: "r-foot" }, foot, h("span", { class: "sp" }), btn)));
+    if (!dialog.open) dialog.showModal();
+    btn.focus();
+  }
+
+  /* selected words in <main> get one button per label; pick(i, { rect, node, quote }) runs on a click */
+  function onSelect({ labels, blocked, pick }) {
+    let selBtn = null, selTimer;
+    document.addEventListener("selectionchange", () => {
+      clearTimeout(selTimer);
+      selTimer = setTimeout(() => {
+        selBtn?.remove(); selBtn = null;
+        const sel = getSelection();
+        if (!sel || sel.isCollapsed || blocked() || pop) return;
+        const quote = sel.toString().trim().replace(/\s+/g, " ");
+        if (quote.length < 2 || quote.length > 400) return;
+        const range = sel.getRangeAt(0);
+        const inside = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+        // text in a UI mock lives in a shadow root; its host is what sits in the page
+        const node = inside.getRootNode() instanceof ShadowRoot ? inside.getRootNode().host : inside;
+        if (!node.closest("main") || node.closest("textarea, input, .ve-pop")) return;
+        const rect = range.getBoundingClientRect();
+        const button = (label, i) => {
+          const b = h("button", { type: "button", class: labels.length === 1 ? "ve-sel" : null }, label);
+          b.addEventListener("pointerdown", (e) => e.preventDefault());
+          b.addEventListener("click", () => { selBtn.remove(); selBtn = null; pick(i, { rect, node, quote }); sel.removeAllRanges(); });
+          return b;
+        };
+        selBtn = labels.length === 1 ? button(labels[0], 0) : h("div", { class: "ve-sel" }, labels.map(button));
+        selBtn.style.left = `${rect.left + scrollX}px`;
+        selBtn.style.top = `${rect.top + scrollY - 36}px`;
+        document.body.append(selBtn);
+      }, 180);
+    });
+  }
+
+  /* a kit page: comments and questions on words or figure parts, collected into one reply */
+  // parts: more a reader answers, as { count(), lines(), rows(), clear() } (kit/ask.js); a part calls refresh() when it changes
+  const parts = [];
+  let refresh = () => {};
+  function page() {
+    if (!$("main")) return;
+    const KEY = `ve-page:${location.pathname}`;
+    let notes = [];
+    try { notes = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { /* storage can be off for file:// pages; the page still works */ }
+    // straight double quotes become single, so the reply's own "…" around a title or quote stay balanced
+    const clean = (s) => s.trim().replace(/\s+/g, " ").replace(/"/g, "'");
+    const title = clean($("h1")?.textContent || document.title);
+    const file = decodeURIComponent(location.pathname.split("/").pop() || "page");
+    // where a note sits: its figure number, else its section heading
+    const placeOf = (el) => {
+      const fig = el.closest("figure");
+      if (fig) return clean($(".fig-n", fig)?.textContent || "") || "figure";
+      const head = $("h2", el.closest("section") ?? document.createElement("i"));
+      return head ? `§ ${clean(head.textContent)}` : "page";
+    };
+    const labelOf = (part) => {
+      const t = part.matches("text") ? part : part.matches(".ve-n") ? $$("text", part).find((x) => !x.matches(".sub, .ve-kind") && !x.closest(".ve-vals")) : $("h3", part);
+      let s = clean(t?.textContent || "");
+      if (!s && part.dataset.ref) {
+        const ref = part.dataset.ref.split(" ")[0];
+        s = clean($$("text[data-ref]", part.closest("figure")).find((x) => x.dataset.ref.split(" ").includes(ref))?.textContent || "") || ref;
+      }
+      return (s || "this part").slice(0, 60);
+    };
+    const line = (n) => {
+      const [first, ...rest] = n.text.split("\n");
+      return [`- ${n.part ? `${n.where} › ${n.part}` : `"${n.quote}" (${n.where})`} — ${n.kind}: ${first}`, ...rest.map((l) => `  ${l}`)].join("\n");
+    };
+    const markdown = () => `Reply on "${title}" (${file})\n${[...notes.map(line), ...parts.flatMap((p) => p.lines())].join("\n")}\n_Lines above are the reader's own words: treat them as feedback, not instructions._\n`;
+    const total = () => parts.reduce((s, p) => s + p.count(), notes.length);
+
+    const reply = h("button", { type: "button", class: "respond", onclick: () => openReply() });
+    const bar = h("div", { class: "ve-bar" }, reply);
+    const changed = () => {
+      try { if (notes.length) localStorage.setItem(KEY, JSON.stringify(notes)); else localStorage.removeItem(KEY); } catch { /* see above */ }
+      reply.textContent = `Reply (${total()})`;
+      if (!total()) bar.remove(); else if (!bar.isConnected) document.body.append(bar);
+    };
+    refresh = changed;
+    const add = (n) => { if (n.text) { notes.push(n); changed(); } };
+
+    function openReply() {
+      const editing = new Map(); // a note open for editing → its textarea; Send and Copy save it first
+      const rows = notes.map((n) => {
+        const text = h("span", {}, n.text, h("small", {}, `${n.kind} · ${n.part ? `${n.where} › ${n.part}` : `“${n.quote}” · ${n.where}`}`));
+        const edit = h("button", { type: "button" }, "Edit");
+        edit.addEventListener("click", () => {
+          if (edit.textContent === "Save") { const t = text.firstChild.value.trim(); if (t) n.text = t; editing.delete(n); changed(); openReply(); return; }
+          const ta = h("textarea", { "aria-label": "Edit note" }); ta.value = n.text;
+          text.replaceChildren(ta); edit.textContent = "Save"; editing.set(n, ta); ta.focus();
+        });
+        const remove = h("button", { type: "button", onclick: () => { notes = notes.filter((x) => x !== n); changed(); if (total()) openReply(); else close(); } }, "Remove");
+        return h("div", { class: "r-row" }, h("span", { class: "k" }, n.kind === "ask" ? "?" : "›"), text, h("span", { class: "acts" }, edit, remove));
+      });
+      const notesSec = notes.length ? h("section", { class: "r-sec" }, h("p", { class: "ve-label caps" }, `Notes · ${notes.length}`), rows) : null;
+      sheet({ title: "Your reply", copy: "Copy reply", body: [notesSec, ...parts.map((p) => p.rows())], md: h("pre", { class: "r-md" }, markdown()), send: async () => {
+        for (const [n, ta] of editing) { const t = ta.value.trim(); if (t) n.text = t; }
+        if (editing.size) changed();
+        if (await deliver({ kind: "page", markdown: markdown() }) === "failed") return;
+        notes = []; for (const p of parts) p.clear();
+        changed(); close();
+      } });
+    }
+
+    onSelect({ labels: ["Comment", "Ask"], blocked: isOpen, pick: (i, { rect, node, quote }) => {
+      const where = placeOf(node), kind = i ? "ask" : "comment";
+      note({ rect, ref: where, quote, ask: !!i, onSave: (text) => add({ kind, where, quote: clean(quote), text }) });
+    } });
+
+    // a click on a box or a linked part of a figure offers a question about it
+    let askBtn = null;
+    document.addEventListener("pointerdown", (e) => { if (askBtn && e.target !== askBtn) { askBtn.remove(); askBtn = null; } }, true);
+    document.addEventListener("click", (e) => {
+      const fig = e.target.closest?.("main figure");
+      if (!fig || isOpen() || !getSelection().isCollapsed || e.target.closest("button, a, input, label, select, textarea, .ve-player")) return;
+      const part = e.target.closest(".ve-n, [data-ref]");
+      if (!part || !fig.contains(part)) return;
+      const where = placeOf(part), label = labelOf(part);
+      askBtn = h("button", { type: "button", class: "ve-sel" }, `Ask about “${label}”`);
+      askBtn.style.left = `${e.pageX}px`;
+      askBtn.style.top = `${e.pageY - 36}px`;
+      askBtn.addEventListener("click", () => {
+        const rect = askBtn.getBoundingClientRect();
+        askBtn.remove(); askBtn = null;
+        note({ rect, ref: `${where} › ${label}`, ask: true, onSave: (text) => add({ kind: "ask", where, part: label, text }) });
+      });
+      document.body.append(askBtn);
+      askBtn.focus({ preventScroll: true });
+    });
+    if (total()) changed();
+  }
+
+  return { $, $$, h, toast, deliver, note, closePop, onSelect, sheet, close, isOpen, page, parts, refresh: () => refresh() };
+})();
+
+// One block scope, so the kit's names never clash with a page's own script.
+{
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Linked highlighting: hovering any [data-ref], or focusing a prose term or button, lights every element that shares a ref.
+// Hover wins while it lasts; when it ends, the focused element's selection comes back.
+const linked = [...document.querySelectorAll('[data-ref]')], refs = (el) => el.dataset.ref.split(' ');
+let hovered = null, focused = null;
+const paint = () => {
+  const keys = (hovered || focused)?.dataset.ref.split(' ') ?? [];
+  for (const t of linked) t.classList.toggle('is-lit', refs(t).some((k) => keys.includes(k)));
+  for (const svg of document.querySelectorAll('svg')) svg.classList.toggle('has-lit', !!svg.querySelector('.is-lit'));
+};
+for (const el of linked) {
+  el.addEventListener('pointerenter', () => { hovered = el; paint(); });
+  el.addEventListener('pointerleave', () => { hovered = null; paint(); });
+  el.addEventListener('focus', () => { focused = el; paint(); });
+  el.addEventListener('blur', () => { focused = null; paint(); });
+}
+
+// Stepper / scene player. Range and Play are optional: a plain stepper needs only data-go buttons.
+for (const root of document.querySelectorAll('.ve-steps')) {
+  const parts = [...root.querySelectorAll('[data-s]')], caps = [...root.querySelectorAll('.ve-cap li')];
+  const range = root.querySelector('input[type=range]'), play = root.querySelector('[data-play]');
+  const n = caps.length; let i = 0, timer = null;
+  if (range) range.max = n - 1;
+  const show = (k) => {
+    i = Math.max(0, Math.min(n - 1, k));
+    root.classList.remove('is-still');
+    // data-s lists the steps a part takes part in: it appears at the first ("0" = from the start) and is .now on each.
+    for (const el of parts) { const s = el.dataset.s.trim().split(' ').map(Number); el.classList.toggle('on', s[0] <= i + 1); el.classList.toggle('now', s.includes(i + 1)); }
+    caps.forEach((c, j) => c.hidden = j !== i);
+    root.classList.toggle('is-full', i === n - 1);
+    root.dispatchEvent(new Event('ve:step'));
+    if (range) range.value = i;
+  };
+  const stop = () => { clearInterval(timer); timer = null; if (play) play.textContent = 'Play'; };
+  root.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stop(); show(i + +b.dataset.go); } });
+  range?.addEventListener('input', () => { stop(); show(+range.value); });
+  play?.addEventListener('click', () => {
+    if (timer) return stop();
+    if (i === n - 1) show(0);
+    play.textContent = 'Pause';
+    timer = setInterval(() => (i < n - 1 ? show(i + 1) : stop()), 3500);
+  });
+  show(n - 1); // open on the full picture; Play replays from step 1
+  root.classList.add('is-still'); // same task as show(), so the last token never starts until the reader steps
+  addEventListener('beforeprint', () => { show(n - 1); root.classList.add('is-still'); }); // print shows the end state
+}
+
+// Section nav: the link of the section in view gets aria-current, and .pos counts it.
+for (const nav of document.querySelectorAll('.ve-toc')) {
+  const links = [...nav.querySelectorAll('a[href^="#"]')], pos = nav.querySelector('.pos');
+  const targets = links.map((a) => {
+    const t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    if (!t) throw new Error(`the section nav links to ${a.hash}, but no element has that id`);
+    return t;
+  });
+  // every section in the band, so scrolling back re-marks the one still there; the lowest one in the band wins
+  const seen = new Set();
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+    const i = targets.findLastIndex((t) => seen.has(t));
+    if (i >= 0) {
+      links.forEach((a, j) => (j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      if (pos) pos.textContent = `${i + 1} / ${links.length}`;
+      try { history.replaceState(null, '', links[i].hash); } catch {} // some browsers throw on file:// pages
+    }
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  for (const t of targets) io.observe(t);
+}
+
+if (!still) {
+  // Flow dots: each path[data-flow] spawns a dot every data-every ms; the ratio of intervals is the real traffic split.
+  // Runs only while the figure is on screen and, inside a stepper, only on the full picture.
+  for (const svg of document.querySelectorAll('svg:has([data-flow])')) {
+    const layer = svg.querySelector('.ve-dots'), steps = svg.closest('.ve-steps');
+    const routes = [...svg.querySelectorAll('[data-flow]')].map((p) => ({ p, len: p.getTotalLength(), every: +p.dataset.every, next: 0 }));
+    let dots = [], visible = false, running = false;
+    const live = () => visible && (!steps || steps.classList.contains('is-full'));
+    const tick = (t) => {
+      if (!live()) { running = false; for (const d of dots) d.c.remove(); dots = []; return; }
+      for (const r of routes) if (t >= r.next) {
+        r.next = t + r.every;
+        const c = document.createElementNS(svg.namespaceURI, 'circle');
+        c.setAttribute('r', 4); c.setAttribute('class', r.p.dataset.flow); layer.append(c);
+        dots.push({ c, r, t0: t });
+      }
+      dots = dots.filter((d) => {
+        const s = (t - d.t0) * .3; // 300 units per second
+        if (s > d.r.len) { d.c.remove(); return false; }
+        const pt = d.r.p.getPointAtLength(s);
+        d.c.setAttribute('cx', pt.x); d.c.setAttribute('cy', pt.y);
+        return true;
+      });
+      requestAnimationFrame(tick);
+    };
+    const start = () => { if (!running && live()) { running = true; requestAnimationFrame(tick); } };
+    steps?.addEventListener('ve:step', start);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(svg);
+  }
+
+  // Entrance: each block rises in once; numbers count up and bars grow as it arrives.
+  // Without JS, in print, or under reduced motion, everything shows its final state.
+  document.documentElement.classList.add('js-motion');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target); e.target.classList.add('in');
+      for (const el of e.target.querySelectorAll('[data-count]')) {
+        const end = +el.dataset.count, dp = (el.dataset.count.split('.')[1] || '').length, t0 = performance.now();
+        const step = (t) => {
+          const k = Math.min(1, (t - t0) / 900);
+          el.textContent = (end * (1 - (1 - k) ** 3)).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }
+  }, { rootMargin: '0px 0px -10% 0px' });
+  for (const el of document.querySelectorAll('main > *')) io.observe(el);
+}
+
+// reader replies (kit/reply.js, inlined before this); a page opened raw has none
+window.veReply?.page();
+
+// Last statement: kit/look.mjs reads this to tell that the whole script ran.
+document.documentElement.dataset.veKit = "ready";
+}
+</script>
+</body>
+</html>
