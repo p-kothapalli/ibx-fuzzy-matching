@@ -1,5 +1,11 @@
 # USER STORY 4: Address Line 1 typeahead on the PAR address form
 
+> **Backlog ID:** US-04 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-03 Similar locations and address typeahead on the PAR address form](../features/F-03_Similar_Locations_On_PAR_Address.md)
+> **Priority:** P1 · **Points:** 12 (XL) · **Remaining dev days:** 4.0 · **Depends on:** US-03 · **Blocks:** US-06, US-07, US-08, US-10
+> **Build status (checked against this repository, 11 Dec 2026):** **Component built, not live.** `prmLocationAddressTypeahead` (12 Jest tests) and `searchGroupLocations` (2,000-location cap with `poolTruncated`, typed results capped at 20, browse at 50) exist. Open: placement on the production address-form version, Gate 8, the gap fixes listed in the story.
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Credentialing Specialist
 **Priority:** P1
 **OmniScript:** `PRM/PractitionerParticipationAddressForm/English` — the same new designer-built version as US-3 (from active **v61**; expected v63), embedded by `PRM/PractitionerParticipationForm/English` v118 and `PRM/AddAdditionalGroups/English` v7

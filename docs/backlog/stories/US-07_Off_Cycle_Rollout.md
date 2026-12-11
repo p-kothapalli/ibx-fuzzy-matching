@@ -1,5 +1,11 @@
 # USER STORY 7: Off-Cycle Credentialing rollout — similar groups, similar locations and Address Line 1 typeahead
 
+> **Backlog ID:** US-07 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-04 Rollout to the other four forms](../features/F-04_Rollout_To_Other_Forms.md)
+> **Priority:** P1 · **Points:** 17 (XXL) · **Remaining dev days:** 4.5 · **Depends on:** US-02, US-03, US-04 · **Blocks:** US-10
+> **Build status (checked against this repository, 11 Dec 2026):** **Not started.** Known blocker confirmed in the code: `prmLocationRowUtils` reads the group data under PAR's spelling `PractionerGroup`, while Off-Cycle uses `PractitionerGroup`, so the panels would find no group there until the helper is made configurable.
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Credentialing Specialist
 **Priority:** P1
 **OmniScript:** `PRM/OffCycleCredentialing/English` — active **v64** in QA (`[sf-id]`, last modified 2026-10-08, 342 elements) → new version built in the OmniStudio designer. The group step and the address step are both **inline** in this OmniScript (no embedded address form).

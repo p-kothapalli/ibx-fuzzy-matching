@@ -883,7 +883,7 @@ Recommendation recorded in the audit: **keep 80** — changes 1 and 2 fix more t
 
 ### 16.2 Story-seed backlog
 
-Source: the 11 Nov 2026 epic "Duplicate Prevention Screen Guard" (10 stories, 166 points / 51.0 developer-days, worst case ≈ 55.5), reconciled with what is built. Full draft stories are in `docs/design-history/stories/` and the epic file; the table below is the dependency-ordered seed. **Persona for every story: Credentialing Specialist** (Ancillary Cred Specialist for US-9).
+Source: the 11 Nov 2026 epic "Duplicate Prevention Screen Guard" (10 stories, 166 points / 51.0 developer-days, worst case ≈ 55.5), reconciled with what is built. The epic, features and full stories are in [`docs/backlog/`](../backlog/README.md); the table below is the dependency-ordered seed. **Persona for every story: Credentialing Specialist** (Ancillary Cred Specialist for US-9).
 
 | Seed | Title | Depends on | Built today? | Remaining work (from the code and this design) |
 |---|---|---|---|---|

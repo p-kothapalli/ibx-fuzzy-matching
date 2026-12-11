@@ -240,7 +240,7 @@ WHERE PRM_ProcessName__c = 'PRM_ExistingAccountService.extractExistingAccount'
 ## Query 13 — US-1: Size of the largest Tax ID pool (group timing case R8)
 
 **Object:** `Identifier`
-**Use case:** How many EIN identifiers (≈ groups) the group check loads for Tax ID 361924025.
+**Use case:** How many EIN identifiers (≈ groups) the group check loads for Tax ID [tax-id-D].
 
 ```sql
 SELECT COUNT(Id) total

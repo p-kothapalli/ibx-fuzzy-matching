@@ -1,5 +1,11 @@
 # USER STORY 2: Similar groups panel on the live PAR form
 
+> **Backlog ID:** US-02 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-02 Similar groups on the live PAR form](../features/F-02_Similar_Groups_On_PAR.md)
+> **Priority:** P0 · **Points:** 13 (XXL) · **Remaining dev days:** 4.0 · **Depends on:** US-01 · **Blocks:** US-06, US-07, US-08, US-09, US-10
+> **Build status (checked against this repository, 11 Dec 2026):** **Component built, not live.** `prmSimilarRecordsPanel` (27 Jest tests) and the group service are deployed to QA and run on the POC copy only; the live PAR form (v118) does not host them. Open: the designer-built PAR version, Gate 3 parity evidence, retiring the old exact-match warning. The panel and service still say the group "will be checked again at submit", but this epic ships no submit check — that copy must change.
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Credentialing Specialist
 **Priority:** P0
 **OmniScript:** `PRM/PractitionerParticipationForm/English` — active **v118** in QA → new version (expected **v119**) built in the OmniStudio designer
@@ -140,7 +146,7 @@ group NPI, and is typing a group name without picking from the Group Name drop-d
 
 **AC-2 — An exact match after tidying blocks Next (demo G1)**
 
-**Given** a Credentialing Specialist enters Tax ID 322323237, NPI [npi] and the name "union general surgery." in a new group row,
+**Given** a Credentialing Specialist enters Tax ID [tax-id-C], NPI [npi] and the name "union general surgery." in a new group row,
 **When** the panel finishes checking,
 **Then** "Union General Surgery" is shown as a Confirmed match with a "Use this group" button,
 **And** pressing Next keeps them on the Group step with the message "This group already exists. Select "Use this group" to continue with the existing group.",
@@ -148,14 +154,14 @@ group NPI, and is typing a group name without picking from the Group Name drop-d
 
 **AC-3 — An existing duplicate is shown as more than one Confirmed card (demo G2)**
 
-**Given** a Credentialing Specialist enters Tax ID 061367049, NPI [npi] and the name "Biometrics, Inc.",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-G], NPI [npi] and the name "Biometrics, Inc.",
 **When** the panel finishes checking,
 **Then** both existing groups "Biometrics, Inc" and "Biometrics, Inc." are shown as Confirmed,
 **And** Next stays blocked until one of them is used.
 
 **AC-4 — A close match must be reviewed before Next (demo G3, G5)**
 
-**Given** a Credentialing Specialist enters Tax ID 050443132, NPI [npi] and the name "East Bay Pediatric Adolescent Medicine Associates",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-H], NPI [npi] and the name "East Bay Pediatric Adolescent Medicine Associates",
 **When** the panel finishes checking,
 **Then** the close matches are shown as Probable with their similarity percentage and a warning banner,
 **And** Next stays blocked for that row until the specialist either uses one of the shown groups or marks the group as not a duplicate (AC-5).
@@ -189,14 +195,14 @@ group NPI, and is typing a group name without picking from the Group Name drop-d
 
 **AC-9 — A terminated exact match blocks with no Use button (demo G6)**
 
-**Given** a Credentialing Specialist enters Tax ID 463066803, NPI [npi] and the name "PCN Medical Group LLC",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-B], NPI [npi] and the name "PCN Medical Group LLC",
 **When** the panel finishes checking,
 **Then** the group is shown as Confirmed, marked Terminated, with no "Use this group" button and a reason that it is not available for new requests,
 **And** Next stays blocked for that row.
 
 **AC-10 — Nothing similar: no noise, but the Tax ID's groups can be browsed (demo G4, G7)**
 
-**Given** a Credentialing Specialist enters Tax ID 300976099, NPI [npi] and the name "Northstar Family Medicine LLC",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-E], NPI [npi] and the name "Northstar Family Medicine LLC",
 **When** the panel finishes checking,
 **Then** the section says no similar groups were found and Next is not blocked,
 **And** a "View all 28 groups with this Tax ID and NPI" link opens a list of 25 groups, and "Load more" adds the remaining 3.

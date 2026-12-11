@@ -1,5 +1,11 @@
 # USER STORY 8: Delegated Practitioner Creation rollout — similar groups, similar locations and Address Line 1 typeahead
 
+> **Backlog ID:** US-08 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-04 Rollout to the other four forms](../features/F-04_Rollout_To_Other_Forms.md)
+> **Priority:** P1 · **Points:** 24 (XXL) · **Remaining dev days:** 6.5 · **Depends on:** US-02, US-03, US-04 · **Blocks:** US-10
+> **Build status (checked against this repository, 11 Dec 2026):** **Not started.** Confirmed in the code: the location service has no Delegated mode (a delegated facility is rejected as "Delegated location — not available for this request"), and the group service has no Delegated "Use this group" payload. Both are part of this story.
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Credentialing Specialist
 **Priority:** P1
 **OmniScript:** `PRM/PractitionerCreation/English` — active **v27** in QA (`[sf-id]`, last modified 2026-08-11, 225 elements), **Delegated Credentialing branch only** → new version. Embeds `PRM/DelegatedPractitionerAddressForm/English` — active **v12** (`[sf-id]`, last modified 2026-09-11, 126 elements) → new version. v27 is the **only** active OmniScript that embeds the Delegated address form.

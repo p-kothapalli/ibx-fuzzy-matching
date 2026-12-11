@@ -1,5 +1,11 @@
 # USER STORY 9: Ancillary rollout — "Similar providers" panel on the Provider step
 
+> **Backlog ID:** US-09 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-04 Rollout to the other four forms](../features/F-04_Rollout_To_Other_Forms.md)
+> **Priority:** P0 · **Points:** 15 (XXL) · **Remaining dev days:** 4.5 · **Depends on:** US-02 · **Blocks:** US-10
+> **Build status (checked against this repository, 11 Dec 2026):** **Not started.** Confirmed in the code: the group panel is parameterised for a step plus block and its wording says "group"; a step without a block and "provider" wording are part of this story.
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Ancillary Cred Specialist
 **Priority:** P0
 **OmniScript:** `PRM/AncillaryProviderForm/English` (QA active **v44**, `[sf-id]`, verified 2026-11-11) — new version from v44

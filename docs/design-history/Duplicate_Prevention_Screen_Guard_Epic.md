@@ -270,7 +270,7 @@ weights are not used by the as-built matching.
 **Then** the row is checked again and shows the result for the new practice name.
 
 **AC-5: The group check is fast on the largest Tax ID**
-**Given** Tax ID 361924025, which has about 6,284 groups in QA
+**Given** Tax ID [tax-id-D], which has about 6,284 groups in QA
 **When** a Credentialing Specialist enters a group name under that Tax ID
 **Then** the similar-groups result appears within 3 seconds
 **And** the "view different groups" list opens its first page within 1 second
@@ -554,7 +554,7 @@ group NPI, and is typing a group name without picking from the Group Name drop-d
 
 **AC-2 — An exact match after tidying blocks Next (demo G1)**
 
-**Given** a Credentialing Specialist enters Tax ID 322323237, NPI [npi] and the name "union general surgery." in a new group row,
+**Given** a Credentialing Specialist enters Tax ID [tax-id-C], NPI [npi] and the name "union general surgery." in a new group row,
 **When** the panel finishes checking,
 **Then** "Union General Surgery" is shown as a Confirmed match with a "Use this group" button,
 **And** pressing Next keeps them on the Group step with the message "This group already exists. Select "Use this group" to continue with the existing group.",
@@ -562,14 +562,14 @@ group NPI, and is typing a group name without picking from the Group Name drop-d
 
 **AC-3 — An existing duplicate is shown as more than one Confirmed card (demo G2)**
 
-**Given** a Credentialing Specialist enters Tax ID 061367049, NPI [npi] and the name "Biometrics, Inc.",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-G], NPI [npi] and the name "Biometrics, Inc.",
 **When** the panel finishes checking,
 **Then** both existing groups "Biometrics, Inc" and "Biometrics, Inc." are shown as Confirmed,
 **And** Next stays blocked until one of them is used.
 
 **AC-4 — A close match must be reviewed before Next (demo G3, G5)**
 
-**Given** a Credentialing Specialist enters Tax ID 050443132, NPI [npi] and the name "East Bay Pediatric Adolescent Medicine Associates",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-H], NPI [npi] and the name "East Bay Pediatric Adolescent Medicine Associates",
 **When** the panel finishes checking,
 **Then** the close matches are shown as Probable with their similarity percentage and a warning banner,
 **And** Next stays blocked for that row until the specialist either uses one of the shown groups or marks the group as not a duplicate (AC-5).
@@ -603,14 +603,14 @@ group NPI, and is typing a group name without picking from the Group Name drop-d
 
 **AC-9 — A terminated exact match blocks with no Use button (demo G6)**
 
-**Given** a Credentialing Specialist enters Tax ID 463066803, NPI [npi] and the name "PCN Medical Group LLC",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-B], NPI [npi] and the name "PCN Medical Group LLC",
 **When** the panel finishes checking,
 **Then** the group is shown as Confirmed, marked Terminated, with no "Use this group" button and a reason that it is not available for new requests,
 **And** Next stays blocked for that row.
 
 **AC-10 — Nothing similar: no noise, but the Tax ID's groups can be browsed (demo G4, G7)**
 
-**Given** a Credentialing Specialist enters Tax ID 300976099, NPI [npi] and the name "Northstar Family Medicine LLC",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-E], NPI [npi] and the name "Northstar Family Medicine LLC",
 **When** the panel finishes checking,
 **Then** the section says no similar groups were found and Next is not blocked,
 **And** a "View all 28 groups with this Tax ID and NPI" link opens a list of 25 groups, and "Load more" adds the remaining 3.
@@ -1745,7 +1745,7 @@ Only one version can be active; these must be sequenced or combined.
 
 **AC-2 — An exact match blocks Next until the existing group is used**
 
-**Given** a Credentialing Specialist enters Tax ID 322323237, NPI [npi] and "union general surgery." in a group row,
+**Given** a Credentialing Specialist enters Tax ID [tax-id-C], NPI [npi] and "union general surgery." in a group row,
 **When** they press Next without using the existing group,
 **Then** they stay on the Group step with the message "This group already exists. Select "Use this group" to continue with the existing group.",
 **And** no override is offered.
@@ -1766,7 +1766,7 @@ Only one version can be active; these must be sequenced or combined.
 
 **AC-5 — A terminated exact match blocks with no Use button**
 
-**Given** a Credentialing Specialist enters Tax ID 463066803, NPI [npi] and "PCN Medical Group LLC",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-B], NPI [npi] and "PCN Medical Group LLC",
 **When** the panel finishes checking,
 **Then** the group is shown as Confirmed and Terminated with no "Use this group" button,
 **And** Next stays blocked for that row.
@@ -1786,7 +1786,7 @@ Only one version can be active; these must be sequenced or combined.
 
 **AC-8 — Similar locations appear on the address rows**
 
-**Given** the new address form is live and a Credentialing Specialist on Add Additional Groups selected Meridian Surgical Associates (Tax ID 061755228, NPI [npi]) and closed the location picker without choosing,
+**Given** the new address form is live and a Credentialing Specialist on Add Additional Groups selected Meridian Surgical Associates (Tax ID [tax-id-F], NPI [npi]) and closed the location picker without choosing,
 **When** they type "1945 Corlies Avenue", Neptune, New Jersey, 07753 on an additional address row,
 **Then** location [vendor/location-no] (1945 Corlies Ave) is shown as a Confirmed match and Next is blocked with "This location already exists for this NPI and group. Use the existing location or change the address.",
 **And** 1945 Corlies Ave Ste 453 is shown as a Probable match that does not block.

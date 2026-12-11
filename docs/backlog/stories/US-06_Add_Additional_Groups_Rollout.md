@@ -1,5 +1,11 @@
 # USER STORY 6: Add Additional Groups rollout — similar groups, similar locations and Address Line 1 typeahead
 
+> **Backlog ID:** US-06 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-04 Rollout to the other four forms](../features/F-04_Rollout_To_Other_Forms.md)
+> **Priority:** P0 · **Points:** 13 (XXL) · **Remaining dev days:** 3.5 · **Depends on:** US-02, US-03, US-04 · **Blocks:** US-10
+> **Build status (checked against this repository, 11 Dec 2026):** **Not started.** Needs US-02 to US-04. Inherits the location panel and typeahead through the shared address form.
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Credentialing Specialist
 **Priority:** P0
 **OmniScript:** `PRM/AddAdditionalGroups/English` — active **v7** in QA → new version built in the OmniStudio designer. Embeds `PRM/PractitionerParticipationAddressForm/English` (active **v61**; the new version from US-3/US-4 is inherited, not edited here)
@@ -102,7 +108,7 @@ Only one version can be active; these must be sequenced or combined.
 
 **AC-2 — An exact match blocks Next until the existing group is used**
 
-**Given** a Credentialing Specialist enters Tax ID 322323237, NPI [npi] and "union general surgery." in a group row,
+**Given** a Credentialing Specialist enters Tax ID [tax-id-C], NPI [npi] and "union general surgery." in a group row,
 **When** they press Next without using the existing group,
 **Then** they stay on the Group step with the message "This group already exists. Select "Use this group" to continue with the existing group.",
 **And** no override is offered.
@@ -123,7 +129,7 @@ Only one version can be active; these must be sequenced or combined.
 
 **AC-5 — A terminated exact match blocks with no Use button**
 
-**Given** a Credentialing Specialist enters Tax ID 463066803, NPI [npi] and "PCN Medical Group LLC",
+**Given** a Credentialing Specialist enters Tax ID [tax-id-B], NPI [npi] and "PCN Medical Group LLC",
 **When** the panel finishes checking,
 **Then** the group is shown as Confirmed and Terminated with no "Use this group" button,
 **And** Next stays blocked for that row.
@@ -143,7 +149,7 @@ Only one version can be active; these must be sequenced or combined.
 
 **AC-8 — Similar locations appear on the address rows**
 
-**Given** the new address form is live and a Credentialing Specialist on Add Additional Groups selected Meridian Surgical Associates (Tax ID 061755228, NPI [npi]) and closed the location picker without choosing,
+**Given** the new address form is live and a Credentialing Specialist on Add Additional Groups selected Meridian Surgical Associates (Tax ID [tax-id-F], NPI [npi]) and closed the location picker without choosing,
 **When** they type "1945 Corlies Avenue", Neptune, New Jersey, 07753 on an additional address row,
 **Then** location [vendor/location-no] (1945 Corlies Ave) is shown as a Confirmed match and Next is blocked with "This location already exists for this NPI and group. Use the existing location or change the address.",
 **And** 1945 Corlies Ave Ste 453 is shown as a Probable match that does not block.

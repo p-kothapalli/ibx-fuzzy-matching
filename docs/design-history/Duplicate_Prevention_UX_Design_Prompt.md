@@ -54,7 +54,7 @@ EXAMPLE 1 — CONFIRMED DUPLICATE ACCOUNT
   Source System ID "[tax-id]- [individual-provider] LLC" (one extra space after the hyphen),
   Vendor Number [vendor/location-no], Effective From 2025-10-08, created manually 2025-10-21.
 Both: Medical Service Vendor, Participating, NPI [npi] shown on the page.
-The UI displays Tax ID 464481870, but HealthCloudGA__TaxId__c is null on both — confirm the
+The UI displays Tax ID [tax-id-A], but HealthCloudGA__TaxId__c is null on both — confirm the
 backing field before using Tax ID as a signal.
 
 Grounded root cause (source metadata): DataRaptor PRMCreateGroupRecords sets

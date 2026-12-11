@@ -1,5 +1,11 @@
 # USER STORY 10: Release readiness — accessibility, restricted users, replay evidence, production build, rollback, POC clean-up and fail-open monitoring
 
+> **Backlog ID:** US-10 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-05 Release readiness](../features/F-05_Release_Readiness.md)
+> **Priority:** P0 · **Points:** 24 (XXL) · **Remaining dev days:** 7.5 · **Depends on:** US-01 to US-09 · **Blocks:** —
+> **Build status (checked against this repository, 11 Dec 2026):** **Not started.** Confirmed gap: none of the three LWCs logs a fail-open timeout (the 8-second timeout only changes the panel state).
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Credentialing Specialist (Ancillary Cred Specialist on the Ancillary form)
 **Priority:** P0
 **OmniScript:** every live version created by US-2 to US-9 — new versions of `PRM/PractitionerParticipationForm/English` (QA v118), `PRM/PractitionerParticipationAddressForm/English` (v61), `PRM/AddAdditionalGroups/English` (v7), `PRM/OffCycleCredentialing/English` (v64), `PRM/PractitionerCreation/English` (v27) with `PRM/DelegatedPractitionerAddressForm/English` (v12), `PRM/AncillaryProviderForm/English` (v44). POC copies to remove: `PRM/PractitionerParticipationFormPOC/English` v1 and v2, `PRM/PractitionerParticipationAddressFormLocPOC/English` v1

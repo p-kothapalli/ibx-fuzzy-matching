@@ -1,5 +1,11 @@
 # USER STORY 5: Recheck locations after address standardization (Gate 3, conditional)
 
+> **Backlog ID:** US-05 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-03 Similar locations and address typeahead on the PAR address form](../features/F-03_Similar_Locations_On_PAR_Address.md)
+> **Priority:** P2 · **Points:** 14 (XXL; 2, size M, if Gate 3 does not trigger Part B) · **Remaining dev days:** 5.0 (1.0 if Part B is not built) · **Depends on:** US-03 · **Blocks:** US-10
+> **Build status (checked against this repository, 11 Dec 2026):** **Not built.** Part A (record Gate 3) always runs. The Part B component `prmAcceptedLocationsRecheck` does not exist. Remaining days are 1.0 if Gate 3 does not trigger Part B.
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Credentialing Specialist
 **Priority:** P2 — conditional. Part A (Gate 3 evidence) always runs; Part B (the recheck) is built **only if** Gate 3 shows that standardization changes the duplicate result in more than 2 of the 7 replay cases.
 **OmniScript:** `PRM/PractitionerParticipationAddressForm/English` — active **v61** in QA. Part B adds one Text Block to step `AddressValidation` in the new address-form version that US-3 builds from v61 (or the next version after it), in the OmniStudio designer (Create Version → Activate) or by DataPack — never by writing `OmniProcessCompilation`.

@@ -255,7 +255,7 @@ exact-name check cannot catch them; a normalized, explained match can.
 
 **AC-1 — Name differs only by spacing: Confirmed duplicate**
 
-**Given** an active, participating group "[individual-provider] LLC" exists with Tax ID 464481870,
+**Given** an active, participating group "[individual-provider] LLC" exists with Tax ID [tax-id-A],
 **When** the system checks the entry Tax ID [tax-id] and group name " [individual-provider] LLC" (leading space),
 **Then** the existing group is returned as **Confirmed duplicate**,
 **And** the reason shown is "Same Tax ID and same legal name (differs only by spacing, case or punctuation)".
@@ -280,7 +280,7 @@ exact-name check cannot catch them; a normalized, explained match can.
 
 **AC-5 — Same Tax ID, unrelated name: Related, never blocking**
 
-**Given** a group "Northside Imaging Associates" also exists under Tax ID 464481870,
+**Given** a group "Northside Imaging Associates" also exists under Tax ID [tax-id-A],
 **When** the system checks Tax ID [tax-id] with "[individual-provider] LLC",
 **Then** "Northside Imaging Associates" is returned as **Related (different group under the same Tax ID)**,
 **And** it is never treated as a duplicate.
@@ -288,7 +288,7 @@ exact-name check cannot catch them; a normalized, explained match can.
 **AC-6 — Same NPI only: never Confirmed or Probable**
 
 **Given** a group "Valley Wellness Group" has a different Tax ID but the same group NPI 1649692500,
-**When** the system checks Tax ID 464481870, "[individual-provider] LLC" and NPI 1649692500,
+**When** the system checks Tax ID [tax-id-A], "[individual-provider] LLC" and NPI 1649692500,
 **Then** "Valley Wellness Group" is never classified as a Confirmed or Probable duplicate,
 **And** if it is shown at all, its reasons include "Different Tax ID" as a negative signal and "Same NPI (supporting only)".
 
@@ -713,7 +713,7 @@ Elements in order:
 
 **AC-1 — Similar groups appear while typing**
 
-**Given** a Credentialing Specialist is on the Group step, has entered Group Tax ID 464481870, and types " [individual-provider] LLC" without picking from the drop-down,
+**Given** a Credentialing Specialist is on the Group step, has entered Group Tax ID [tax-id-A], and types " [individual-provider] LLC" without picking from the drop-down,
 **When** they stop typing the group name,
 **Then** a "Similar groups" section appears directly below Group Name showing "[individual-provider] LLC" labelled "Confirmed duplicate",
 **And** the card shows why it matched, plus the group's Tax ID, NPI, status, participation status, effective-from date, and who created it and when.

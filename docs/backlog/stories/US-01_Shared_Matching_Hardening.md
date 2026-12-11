@@ -1,5 +1,11 @@
 # USER STORY 1: Shared matching hardening (read-only Apex)
 
+> **Backlog ID:** US-01 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-01 Shared matching engine hardening](../features/F-01_Shared_Matching_Engine.md)
+> **Priority:** P0 · **Points:** 16 (XXL) · **Remaining dev days:** 4.5 · **Depends on:** — · **Blocks:** US-02, US-03, US-04, US-05
+> **Build status (checked against this repository, 11 Dec 2026):** **Partly built.** Built: both match services, normalizers, selectors and tests; location caps (1,000-row slice, 2,000 other-location count, 2,000 group pool); the copied county value uses the `…Country` row key. **Not built in this repository:** the 80% line is still a constant in `PRM_DuplicateMatchNormalizer` (no Custom Metadata); CQ-3 (the location request carries no practice name, so same address + different practice name is still Confirmed); row limits on the group check's Tax ID / NPI queries; large-pool timing evidence. The existing-account no-match fix lives in a class outside this repository.
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Credentialing Specialist (Ancillary Cred Specialist on the Ancillary form)
 **Priority:** P0 — every other story in the epic depends on it
 **OmniScript:** None changed. The services are called from the PAR group step (`PRM/PractitionerParticipationForm/English`, active **v118** in QA), the PAR address form (`PRM/PractitionerParticipationAddressForm/English`, active **v61** in QA), Add Additional Groups and Ancillary group selection. No OmniScript version is built, activated or edited by this story.
@@ -136,7 +142,7 @@ weights are not used by the as-built matching.
 **Then** the row is checked again and shows the result for the new practice name.
 
 **AC-5: The group check is fast on the largest Tax ID**
-**Given** Tax ID 361924025, which has about 6,284 groups in QA
+**Given** Tax ID [tax-id-D], which has about 6,284 groups in QA
 **When** a Credentialing Specialist enters a group name under that Tax ID
 **Then** the similar-groups result appears within 3 seconds
 **And** the "view different groups" list opens its first page within 1 second

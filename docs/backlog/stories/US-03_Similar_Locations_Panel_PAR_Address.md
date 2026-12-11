@@ -1,5 +1,11 @@
 # USER STORY 3: Similar locations panel on the PAR address form
 
+> **Backlog ID:** US-03 · **Epic:** [EPIC-01](../epics/EPIC-01_Duplicate_Prevention_Screen_Guard.md) · **Feature:** [F-03 Similar locations and address typeahead on the PAR address form](../features/F-03_Similar_Locations_On_PAR_Address.md)
+> **Priority:** P1 · **Points:** 18 (XXL) · **Remaining dev days:** 7.0 · **Depends on:** US-01 · **Blocks:** US-04, US-05, US-06, US-10
+> **Build status (checked against this repository, 11 Dec 2026):** **Component built, not live.** `prmSimilarLocationsPanel` (7 Jest tests), `findSimilarLocations`, `viewAllLocations`, `buildLocationSelection` (16 Apex tests) are deployed to QA on the POC copy only. Open: designer-built address-form version, CQ-3 rule, Gate 4 hand-off parity diff, Gates 1, 2, 5, 6, 7 evidence.
+> **Authoring note:** the story below is the refined 11 Nov 2026 draft, unchanged. Identifiers in it were masked when it was published here. Where it disagrees with the build status above, the status line is the current fact.
+
+
 **Persona:** Credentialing Specialist
 **Priority:** P1
 **OmniScript:** `PRM/PractitionerParticipationAddressForm/English` — new version created in the OmniStudio designer from active **v61** (embedded by `PRM/PractitionerParticipationForm/English` v118 and by `PRM/AddAdditionalGroups/English` v7)
