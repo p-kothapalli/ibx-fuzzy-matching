@@ -5,7 +5,7 @@
 @IsTest
 private class PRM_LocationDuplicateMatchServiceTest {
 
-    private static final String NPI = '1578511010';
+    private static final String NPI = '1111111112';
 
     @TestSetup
     static void setupData() {

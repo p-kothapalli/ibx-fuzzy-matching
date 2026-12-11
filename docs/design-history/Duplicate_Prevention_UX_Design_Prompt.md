@@ -70,13 +70,13 @@ name/address matching rule — it does not compare Source System ID.
 
 EXAMPLE 2 — SIMILAR PRACTICE LOCATIONS (NOT PRESUMED DUPLICATE)
 - [sf-id]  MLH Conshohocken — 1100 E Hector St Ste 105, Conshohocken PA 19428
-  Account Main Line Healthcare, NPI 1922077643, PL# [vendor/location-no],
+  Account Main Line Healthcare, NPI [npi], PL# [vendor/location-no],
   2006-01-01 → 2025-09-01, inactive, created by MuleSoft. Cross-Reference To points at a newer location.
 - [sf-id]  MLH Conshohocken — 1100 E Hector St Ste 105A
-  Account MLH Conshohocken, NPI 1922077643, PL# [vendor/location-no], from 2025-12-31, active, primary,
+  Account MLH Conshohocken, NPI [npi], PL# [vendor/location-no], from 2025-12-31, active, primary,
   created manually 2025-06-30.
 - [sf-id]  MLH Conshohocken — 1100 E Hector St Ste 105
-  Account [individual-provider group], NPI 1992975197, PL# [vendor/location-no], from 2025-09-01, active,
+  Account [individual-provider group], NPI [npi], PL# [vendor/location-no], from 2025-09-01, active,
   created manually 2026-09-07.
 Constraint: NPI [npi] is shared by 616 Practice Locations in QA, and several distinct
 practices legitimately occupy Ste 105 and Ste 105A at this address (Lankenau Heart Group,

@@ -121,7 +121,7 @@ WHERE AccountId IN :poolIds
   AND (PRM_Active__c = true OR PRM_EffectiveTo__c = null)
 ```
 
-**Sample result / row count (if known):** QA 2026-11-05. 68 vendor groups share the Tax ID. Only 5 also hold NPI 1497754360. The other 63 each hold different NPIs only (for example, Keystone Rehab Sys Inc holds 17 NPIs, none of them [npi]). `findSimilar` returned `differentCount = 5`, `probableTotal = 0`. `viewDifferentAccounts` returned 5 rows with `hasMore = false`.
+**Sample result / row count (if known):** QA 2026-11-05. 68 vendor groups share the Tax ID. Only 5 also hold NPI [npi]. The other 63 each hold different NPIs only (for example, Keystone Rehab Sys Inc holds 17 NPIs, none of them [npi]). `findSimilar` returned `differentCount = 5`, `probableTotal = 0`. `viewDifferentAccounts` returned 5 rows with `hasMore = false`.
 **Notes / gotchas:** Run as anonymous Apex (Step 2 needs the pool Id set). The modal is correct per the design rule (Different = same Tax ID AND same NPI). The type-ahead lists matches by Tax ID or NPI, so it shows more.
 
 ---

@@ -287,8 +287,8 @@ exact-name check cannot catch them; a normalized, explained match can.
 
 **AC-6 — Same NPI only: never Confirmed or Probable**
 
-**Given** a group "Valley Wellness Group" has a different Tax ID but the same group NPI 1649692500,
-**When** the system checks Tax ID [tax-id-A], "[individual-provider] LLC" and NPI 1649692500,
+**Given** a group "Valley Wellness Group" has a different Tax ID but the same group NPI [npi],
+**When** the system checks Tax ID [tax-id-A], "[individual-provider] LLC" and NPI [npi],
 **Then** "Valley Wellness Group" is never classified as a Confirmed or Probable duplicate,
 **And** if it is shown at all, its reasons include "Different Tax ID" as a negative signal and "Same NPI (supporting only)".
 

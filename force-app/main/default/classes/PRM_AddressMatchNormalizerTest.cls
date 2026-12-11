@@ -14,7 +14,7 @@ private class PRM_AddressMatchNormalizerTest {
             '1945  corlies ave.', null, 'Neptune', 'NJ', '07753-1234', null
         );
 
-        System.assertEquals(avenue.canonicalKey('1578511010'), abbreviated.canonicalKey('1578511010'));
+        System.assertEquals(avenue.canonicalKey('1111111112'), abbreviated.canonicalKey('1111111112'));
         System.assertEquals('1945', avenue.house);
         System.assertEquals('CORLIESAVE', avenue.streetCompact);
         System.assertEquals('NJ', avenue.state);

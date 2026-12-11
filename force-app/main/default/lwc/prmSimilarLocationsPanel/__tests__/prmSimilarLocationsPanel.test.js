@@ -54,7 +54,7 @@ jest.mock(
   { virtual: true }
 );
 
-const NPI = "1578511010";
+const NPI = "1111111112";
 const GROUP_ID = "001000000000001AAA";
 const FACILITY_ID = "0kl000000000001AAA";
 
@@ -76,7 +76,7 @@ function buildData({ existing = false, secondGroup = true } = {}) {
     PractionerGroup: {
       GroupInformation: [
         { GroupNPI: NPI, "GroupTypeAhead-Block": { ExistingGroupId: GROUP_ID } },
-        { GroupNPI: "1154379626", "GroupTypeAhead-Block": { ExistingGroupId: "001000000000002AAA" } }
+        { GroupNPI: "1111111113", "GroupTypeAhead-Block": { ExistingGroupId: "001000000000002AAA" } }
       ]
     },
     PractitionerAddress: {

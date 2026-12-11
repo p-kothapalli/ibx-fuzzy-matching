@@ -59,7 +59,7 @@ jest.mock(
   { virtual: true }
 );
 
-const NPI = "1578511010";
+const NPI = "1111111112";
 const GROUP_ID = "001000000000001AAA";
 const CORLIES_ID = "0kl000000000001AAA";
 const USED_ID = "0kl000000000002AAA";
